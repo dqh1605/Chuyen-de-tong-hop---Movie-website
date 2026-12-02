@@ -1,0 +1,111 @@
+﻿@using MovieTicket.Data.ViewModels.Index
+@model OrderIndexViewModel
+@{
+    ViewData["Title"] = "All orders";
+    int startStt = (Model.PagingInfo.CurrentPage - 1) * Model.PagingInfo.ItemsPerPage + 1;
+}
+
+<style>
+    table.custom-style thead.table-header-custom th {
+        background-color: #5F4B8B !important;
+        color: white !important;
+        box-shadow: none !important;
+    }
+
+    table.custom-style thead.table-header-custom {
+        background-color: #5F4B8B !important;
+    }
+
+    .table.custom-style > tbody > tr {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .table.custom-style > thead th {
+        border: none !important;
+    }
+
+    .order-item-list {
+        padding-left: 0;
+        text-align: left;
+    }
+
+        .order-item-list li {
+            margin-bottom: 2px;
+        }
+</style>
+
+
+<div class="row justify-content-center">
+    <div class="col-lg-9 col-md-10">
+        <p>
+            <h4 class="text-center">List of all your orders</h4>
+        </p>
+
+        <div class="table-wrap">
+            <table class="table table-responsive-xl custom-style">
+                <thead class="text-center table-header-custom">
+                    <tr>
+                        <th style="width: 5%">STT</th>
+                        <th style="width: 10%">Order ID</th>
+                        <th style="width: 46%">Items</th>
+                        <th style="width: 13%">Total</th>
+                        <th style="width: 13%">Date</th>
+                        @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                        {
+                            <th style="width: 13%">User</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr class="align-middle">
+                            <td class="text-center">@(startStt++)</td>
+
+                            <td class="text-center">@order.Id</td>
+
+                            <td>
+                                <ul class="order-item-list">
+                                    @foreach (var item in order.OrderItems)
+                                    {
+                                        <li>
+                                            <strong>@item.Movie.Name</strong>
+                                            (@item.Price.ToString("c", new System.Globalization.CultureInfo("vi-VN")))
+                                        </li>
+                                    }
+                                </ul>
+                            </td>
+
+                            <td class="text-center text-success fw-bold">
+                                @order.OrderItems.Select(m => m.Movie.Price).Sum().ToString("c", new System.Globalization.CultureInfo("vi-VN"))
+                            </td>
+                            <td class="text-center text-success fw-bold">
+                                @order.OrderTime.ToString("d")
+                            </td>
+
+                            @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                            {
+                                <td class="text-center">
+                                    @order.User.FullName <br />
+                                    <small class="text-muted">(@order.Email)</small>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center mt-3 mb-5">
+            <div page-model="@Model.PagingInfo" page-action="Index"
+                 page-classes-enabled="true" page-class="btn"
+                 page-class-normal="btn-outline-secondary" page-class-selected="btn-primary"
+                 class="btn-group m-1">
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,135 @@
+﻿
+
+@{
+    ViewData["Title"] = "Purchase Complete";
+    Context.Response.Headers.Add("X-Prevent-Body-Scroll", "true");
+}
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        padding: 20px;
+    }
+
+    .add-form-container {
+        background-color: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+        max-width: 600px;
+        width: 100%;
+        overflow: hidden;
+        animation: modalSlideIn 0.3s ease-out;
+        position: relative;
+    }
+
+    @@keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .add-form-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 50px 30px;
+        text-align: center;
+    }
+
+    .complete-icon {
+        color: #28a745;
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: checkBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.27);
+    }
+
+    @@keyframes checkBounce {
+        0% {
+            transform: scale(0.5);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .add-form-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 10px;
+    }
+
+    .success-text {
+        color: #6c757d;
+        font-size: 18px;
+        margin-bottom: 30px;
+    }
+
+    .btn-success-lg {
+        background-color: #28a745;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.3s, transform 0.3s;
+    }
+
+        .btn-success-lg:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="modal-overlay">
+    <div class="add-form-container">
+        <div class="add-form-content">
+            <i class="bi bi-check-circle-fill complete-icon"></i>
+
+            <h2 class="add-form-title">Purchase Complete!</h2>
+            <p class="success-text">Thank for your purchase!!! Your tickets are ready.</p>
+
+            <a asp-action="Index" asp-controller="Movie" class="btn-success-lg">
+                Enjoy the show
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function(){
+            // Ngăn cuộn
+            $('body').css('overflow', 'hidden');
+
+            // Khi người dùng click nút "Enjoy the show", cho phép cuộn lại
+            $('.btn-success-lg').click(function() {
+                $('body').css('overflow', 'auto');
+            });
+
+            // Nếu người dùng dùng nút Back của trình duyệt, cho phép cuộn lại
+            window.onbeforeunload = function() {
+                $('body').css('overflow', 'auto');
+            };
+        });
+    </script>
+}

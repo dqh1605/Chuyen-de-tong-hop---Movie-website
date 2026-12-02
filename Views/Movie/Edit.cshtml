@@ -1,0 +1,372 @@
+﻿@model NewMovieVM
+@using MovieTicket.Data;
+@using MovieTicket.Data.ViewModels
+@using MovieTicket.Data.Enums
+@{
+    ViewData["Title"] = "Edit a movie";
+
+    var producerData = ViewBag.ProducerDetailsJson;
+    var actorData = ViewBag.ActorDetailsJson;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-lg-10 col-md-11">
+
+        <div class="app-card-panel p-4 p-md-5">
+            <h2 class="form-main-title text-center mb-4">Edit a movie</h2>
+
+            <div class="app-form-content">
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="row align-items-start">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Name" class="form-label"></label>
+                                <input asp-for="Name" class="form-control" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="ImageURL" class="form-label"></label>
+                                <input asp-for="ImageURL" class="form-control" id="ImageURLInput" />
+                                <span asp-validation-for="ImageURL" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Price" class="form-label"></label>
+                                <input asp-for="Price" type="number" class="form-control" />
+                                <span asp-validation-for="Price" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 d-flex justify-content-center align-items-center">
+                            <div class="preview-wrapper">
+                                <img id="ImageUrlPreview" class="preview-image" src="" alt="Poster Preview" />
+                                <div class="preview-placeholder" id="posterPlaceholder">
+                                    <i class="bi bi-film"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <label asp-for="MovieCategory" class="form-label">Movie Category</label>
+                            @* Dùng form-select tiêu chuẩn của Bootstrap 5 cho Enum *@
+                            <select asp-for="MovieCategory"
+                                    id="MovieCategory"
+                                    class="form-select"
+                                    asp-items="Html.GetEnumSelectList<MovieCategory>()">
+                            </select>
+                            <span asp-validation-for="MovieCategory" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ProducerId" class="form-label">Producer</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <select asp-for="ProducerId"
+                                        class="selectpicker"
+                                        data-live-search="true"
+                                        data-style="btn-outline-secondary"
+                                        asp-items="ViewBag.Producers"
+                                        id="ProducerSelect">
+                                </select>
+                                <img id="ProducerAvatar"
+                                     class="rounded-circle border"
+                                     style="width:50px;height:50px;object-fit:cover;display:none;" />
+                            </div>
+                            <span asp-validation-for="ProducerId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <label asp-for="ActorIds" class="form-label">Actor</label>
+                        <select asp-for="ActorIds"
+                                class="selectpicker"
+                                multiple
+                                data-live-search="true"
+                                data-actions-box="true"
+                                data-style="btn-outline-secondary"
+                                asp-items="ViewBag.Actors"
+                                id="ActorSelect">
+                        </select>
+                        <span asp-validation-for="ActorIds" class="text-danger"></span>
+                    </div>
+
+                    <div id="SelectedActorsContainer" class="d-flex flex-wrap gap-3 mt-3">
+                        <p class="text-muted" id="ActorPlaceholder">Selected actors will appear here...</p>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <label asp-for="StartDate" class="form-label"></label>
+                            <input asp-for="StartDate" type="date" class="form-control" />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EndDate" class="form-label"></label>
+                            <input asp-for="EndDate" type="date" class="form-control" />
+                            <span asp-validation-for="EndDate" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="button-group mt-5 d-flex justify-content-start gap-3">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Show All</a>
+                        <input type="submit" value="Save" class="btn btn-outline-success" />
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+    let producerDetails = [];
+    let actorDetails = [];
+    try {
+        producerDetails = @Html.Raw(producerData ?? "[]"); 
+        actorDetails = @Html.Raw(actorData ?? "[]");
+    } catch (e) {
+        console.error("Lỗi khi parse JSON từ ViewBag:", e);
+    }
+
+    function findDetail(id, detailsArray) {
+        return detailsArray.find(item => item.id == id.toString());
+    }
+
+    $(document).ready(function () {
+
+        new TomSelect("#ProducerSelect", {
+            plugins: {
+                'no_backspace_delete': {},
+                'clear_button': {
+                    title: 'Clear Selection',
+                }
+            },
+            create: false,
+            sortField: {
+                field: "text",
+                direction: "asc"
+            },
+            onChange: function(value) {
+                $("#ProducerSelect").trigger('tomselect:change');
+            }
+        });
+
+        new TomSelect("#ActorSelect", {
+            plugins: {
+                'remove_button': {
+                    title: 'Remove this item',
+                },
+                'clear_button': {
+                    title: 'Clear All',
+                }
+            },
+            maxItems: 10,
+            create: false,
+            onChange: function(value) {
+                $("#ActorSelect").trigger('tomselect:change');
+            }
+        });
+
+        $("#ImageURLInput").on("change blur", function () {
+            const val = $(this).val().trim();
+            const img = $("#ImageUrlPreview");
+            const placeholder = $("#posterPlaceholder");
+
+            if (val) {
+                img.attr("src", val);
+                img.hide();
+                placeholder.show();
+
+                img.off('error load');
+
+                img.on('load', function () {
+                    if (img.attr('src') === val) {
+                        img.show();
+                        placeholder.hide();
+                    }
+                });
+
+                img.on('error', function () {
+                    img.hide();
+                    placeholder.show();
+                    img.attr('src', '');
+                });
+
+                if (img[0] && img[0].complete) {
+                    img.trigger(img[0].naturalWidth > 0 ? 'load' : 'error');
+                }
+
+            } else {
+                img.hide().attr('src', '');
+                placeholder.show();
+            }
+        }).trigger('change');
+
+        $("#ProducerSelect").on("tomselect:change", function () {
+            const selectedId = $(this).val();
+            const $avatar = $("#ProducerAvatar");
+
+            if (selectedId) {
+                const producer = findDetail(selectedId, producerDetails);
+                if (producer && producer.img) {
+                    $avatar.attr("src", producer.img).show();
+                } else {
+                    $avatar.hide().attr("src", "");
+                }
+            } else {
+                $avatar.hide().attr("src", "");
+            }
+        }).trigger('tomselect:change');
+
+
+        $("#ActorSelect").on("tomselect:change", function () {
+            const selectedIds = $(this).val() || [];
+            const container = $("#SelectedActorsContainer");
+            container.empty();
+
+            if (selectedIds.length === 0) {
+                container.html('<p class="text-muted" id="ActorPlaceholder">Selected actors will appear here...</p>');
+                return;
+            }
+
+            selectedIds.forEach(id => {
+                const actorName = $(this).find('option[value="' + id + '"]').text(); 
+                const actor = findDetail(id, actorDetails);
+                
+                if (actor) {
+                    const actorHtml = `
+                        <div class="text-center">
+                            <a href="${actor.detailUrl}" target="_blank" class="text-decoration-none">
+                                <img src="${actor.img}"
+                                     style="width:80px;height:80px;object-fit:cover;border-radius:50%;border:2px solid #0d6efd;"
+                                     alt="${actorName}">
+                            </a>
+                        </div>`;
+                    container.append(actorHtml);
+                }
+            });
+        }).trigger('tomselect:change');
+    });
+</script>
+
+    <style>
+
+        .app-card-panel {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+
+
+        .form-main-title {
+            color: #333;
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 10px;
+            display: inline-block;
+            margin: 0 auto;
+        }
+
+
+
+        .preview-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            min-height: 300px;
+        }
+
+
+
+        .preview-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #0d6efd;
+            background-color: #f8f9fa;
+            display: none;
+        }
+
+
+
+        .preview-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #777;
+        }
+
+
+
+            .preview-placeholder i {
+                font-size: 40px;
+                margin-bottom: 5px;
+            }
+
+
+
+        .button-group {
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-outline-secondary {
+            color: #000 !important;
+        }
+
+            .btn-outline-secondary:hover {
+                color: #fff !important;
+            }
+
+
+
+        #ProducerAvatar {
+            min-width: 50px;
+            border: 2px solid #0d6efd !important;
+            transition: all 0.3s;
+        }
+
+
+
+        .bootstrap-select .dropdown-toggle {
+            height: 48px;
+            border-radius: 8px;
+            border-color: #ddd;
+        }
+
+
+
+            .bootstrap-select .dropdown-toggle:focus {
+                outline: none !important;
+                box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+            }
+
+    </style>
+}

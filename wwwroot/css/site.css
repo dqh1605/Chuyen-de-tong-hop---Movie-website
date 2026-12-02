@@ -1,0 +1,39 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.movie-likes {
+    list-style: none;
+    padding-left: 0;
+}
+
+    .movie-likes li {
+        color: #FFC107;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .movie-likes li .bi-star-fill {
+            margin-right: 5px;
+            font-size: 1.1em;
+        }

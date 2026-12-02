@@ -1,0 +1,79 @@
+﻿@using MovieTicket.Data.ViewModels.Index
+@model AccountIndexViewModel
+@{
+    ViewData["Title"] = "List of all users";
+    int startStt = (Model.PagingInfo.CurrentPage - 1) * Model.PagingInfo.ItemsPerPage + 1;
+}
+
+<style>
+    table.custom-style thead.table-header-custom th {
+        background-color: #5F4B8B !important;
+        color: white !important;
+        box-shadow: none !important;
+    }
+
+    table.custom-style thead.table-header-custom {
+        background-color: #5F4B8B !important;
+    }
+    .table.custom-style > tbody > tr {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .table.custom-style > thead th {
+        border: none !important;
+    }
+</style>
+
+
+<div class="row justify-content-center">
+    <div class="col-lg-9 col-md-10">
+        <p>
+            <h4 class="text-center">List of all users</h4>
+        </p>
+
+        <div class="table-wrap">
+            <table class="table table-responsive-xl custom-style">
+                <thead class="text-center table-header-custom">
+                    <tr>
+                        <th style="width: 5%">STT</th>
+                        <th style="width: 30%">Full Name</th>
+                        <th style="width: 30%">User Name</th>
+                        <th style="width: 35%">Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Users)
+                    {
+                        <tr class="align-middle">
+                            <td class="text-center">@(startStt++)</td>
+
+                            <td class="text-start">
+                                @Html.DisplayFor(modelItem => item.FullName)
+                            </td>
+
+                            <td class="text-start">
+                                @Html.DisplayFor(modelItem => item.UserName)
+                            </td>
+
+                            <td class="text-start">
+                                @Html.DisplayFor(modelItem => item.Email)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center mt-3 mb-5">
+            <div page-model="@Model.PagingInfo" page-action="Index"
+                 page-classes-enabled="true" page-class="btn"
+                 page-class-normal="btn-outline-secondary" page-class-selected="btn-primary"
+                 class="btn-group m-1">
+            </div>
+        </div>
+
+    </div>
+</div>

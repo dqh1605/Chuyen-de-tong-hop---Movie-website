@@ -1,0 +1,109 @@
+﻿@using MovieTicket.Data.ViewModels.Index
+@model ProducerIndexViewModel
+@{
+    ViewData["Title"] = "Producers List";
+    int startStt = (Model.PagingInfo.CurrentPage - 1) * Model.PagingInfo.ItemsPerPage + 1;
+}
+
+<style>
+    table.custom-style thead.table-header-custom th {
+        background-color: #5F4B8B !important;
+        color: white !important;
+        box-shadow: none !important;
+    }
+
+    table.custom-style thead.table-header-custom {
+        background-color: #5F4B8B !important;
+    }
+
+    .actor-thumb {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border: 2px solid #5F4B8B;
+    }
+
+    .description-truncate {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: normal;
+        max-width: 350px;
+    }
+
+    .table.custom-style > tbody > tr {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .table.custom-style > thead th {
+        border: none !important;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9 col-md-10">
+        <div class="table-wrap">
+            <table class="table table-responsive-xl custom-style">
+                <thead class="text-center table-header-custom">
+                    <tr>
+                        <th style="width: 5%">STT</th>
+                        <th style="width: 15%">Producer Avatar</th>
+                        <th style="width: 20%">Producer Name</th>
+                        <th style="width: 40%">Producer Biography</th>
+                        <th style="width: 20%">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Producers)
+                    {
+                        <tr class="text-center align-middle">
+                            <td>@(startStt++)</td>
+
+                            <td>
+                                <img class="rounded-circle actor-thumb" src="@item.ProfilePictureURL" alt="@item.FullName" />
+                            </td>
+
+                            <td class="text-start">
+                                @Html.DisplayFor(modelItem => item.FullName)
+                            </td>
+
+                            <td class="text-start">
+                                <div class="description-truncate">
+                                    @Html.DisplayFor(modelItem => item.Bio)
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="d-grid gap-1 d-md-flex justify-content-md-center flex-wrap">
+                                    <a class="btn btn-sm btn-outline-primary m-1" asp-action="Edit" asp-route-id="@item.Id"><i class="bi bi-pencil-square"></i>Edit</a>
+                                    <a class="btn btn-sm btn-outline-info m-1" asp-action="Detail" asp-route-id="@item.Id"><i class="bi bi-eye"></i>Detail</a>
+                                    <a class="btn btn-sm btn-danger text-white m-1" asp-action="Delete" asp-route-id="@item.Id"><i class="bi bi-trash"></i>Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center mt-3">
+            <div page-model="@Model.PagingInfo" page-action="Index"
+                 page-classes-enabled="true" page-class="btn"
+                 page-class-normal="btn-outline-secondary" page-class-selected="btn-primary"
+                 class="btn-group m-1">
+            </div>
+        </div>
+
+        <div class="text-end mt-3 mb-5">
+            <a asp-controller="Producer" asp-action="Create" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i>Add new
+            </a>
+        </div>
+
+    </div>
+</div>

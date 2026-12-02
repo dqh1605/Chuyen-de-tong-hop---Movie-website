@@ -1,0 +1,85 @@
+﻿@using MovieTicket.Data.ViewModels.Index
+@model MovieIndexViewModel
+
+@{
+    ViewData["Title"] = "List of Movies";
+}
+
+<link rel="stylesheet" href="~/css/movie-card-style.css" asp-append-version="true" />
+
+<div class="row mr-grid movie-list-grid">
+    @foreach (var item in Model.Movies)
+    {
+        <div class="col3 movie-card-wrapper border-primary mb-4"> 
+            
+            <div class="movie-card">
+                
+                <div class="movie-img" style="background-image: url(@item.movie.ImageURL);">
+                    @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                    {
+                        <div class="admin-edit-btn">
+                            <a class="text-white" asp-action="Edit" asp-route-id="@item.movie.Id"><i class="bi bi-pencil-square"></i></a>
+                        </div>
+                    }
+                </div>
+
+                <div class="text-movie-cont">
+                    
+                    <div class="mr-grid">
+                        <div class="col1">
+                            <h1>@item.movie.Name</h1>
+                            <ul class="movie-gen">
+                                <li>@item.movie.MovieCategory</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mr-grid summary-row">
+                        <div class="col1">
+                             <h5>SUMMARY</h5>
+                            <p class="movie-description">@item.movie.Description</p>
+                            <ul class="movie-likes">
+                                <li><i class="bi bi-star-fill"></i> @item.AverageRating</li> 
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mr-grid actors-row">
+                        <div class="col2 date-info">
+                            <h3 class="@((DateTime.Now >= item.movie.StartDate) ? "brand-color" : "text-muted")">START DATE</h3>
+                            <p>@item.movie.StartDate.ToString("dd MMM yy")</p>
+                        </div>
+                        <div class="col2 date-info">
+                            <h3 class="@((DateTime.Now > item.movie.EndDate) ? "text-danger" : "brand-color")">END DATE</h3>
+                            <p>@item.movie.EndDate.ToString("dd MMM yy")</p>
+                        </div>
+                    </div>
+
+                    <div class="mr-grid action-row">
+                        <div class="col2 action-btn-wrapper">
+                            <a class="watch-btn detail-btn" asp-action="Detail" asp-route-id="@item.movie.Id">
+                                <h3><i class="bi bi-eye-fill"></i> SHOW DETAILS</h3>
+                            </a>
+                        </div>
+
+                        <div class="col2 action-btn-wrapper">
+                            <a class="watch-btn cart-btn @((DateTime.Now > item.movie.EndDate) ? "disabled" : "")"
+                               asp-controller="Orders"
+                               asp-action="AddItemToShoppingCart"
+                               asp-route-id="@item.movie.Id">
+                                <h3><i class="bi bi-cart-plus"></i> CART (@item.movie.Price.ToString("c", new System.Globalization.CultureInfo("vi-VN")))</h3>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div class="text-center mt-3">
+    <div page-model="@Model.PagingInfo" page-action="Index"
+         page-classes-enabled="true" page-class="btn"
+         page-class-normal="btn-outline-secondary" page-class-selected="btn-primary"
+         class="btn-group pull-right m-1">
+    </div>
+</div>

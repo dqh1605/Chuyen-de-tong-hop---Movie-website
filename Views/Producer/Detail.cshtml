@@ -1,0 +1,330 @@
+﻿@model MovieTicket.Models.Producer
+@{
+    ViewData["Title"] = "Producer Detail";
+}
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        padding: 20px;
+    }
+
+    /* Modal Container */
+    .add-form-container {
+        background-color: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+        max-width: 900px;
+        width: 100%;
+        overflow: hidden;
+        animation: modalSlideIn 0.3s ease-out;
+        position: relative;
+    }
+
+    @@keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Close button */
+    .modal-close {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: transparent;
+        border: none;
+        font-size: 28px;
+        color: #666;
+        cursor: pointer;
+        z-index: 10;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.3s;
+    }
+
+        .modal-close:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+            color: #333;
+            transform: rotate(90deg);
+        }
+
+    .add-form-content {
+        display: flex;
+        min-height: 500px;
+    }
+
+    .add-form-form {
+        flex: 1;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .add-form-image-preview {
+        flex: 1;
+        background: #1c355c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        position: relative;
+    }
+
+    .add-form-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+            .form-group input:focus,
+            .form-group textarea:focus {
+                border-color: #667eea;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                outline: none;
+            }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+    .button-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: auto;
+        padding-top: 20px;
+    }
+
+    .btn-outline-danger {
+        background-color: #28a745;
+        color: white;
+    }
+
+        .btn-outline-danger:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        }
+
+    .btn-danger {
+        background-color: #DE2B21;
+        color: white;
+    }
+
+        .btn-danger:hover {
+            background-color: red;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        }
+
+    .preview-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .preview-image {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 3px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .preview-placeholder {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: white;
+        pointer-events: none;
+    }
+
+        .preview-placeholder i {
+            font-size: 60px;
+            margin-bottom: 10px;
+            opacity: 0.7;
+        }
+
+        .preview-placeholder p {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    @@media (max-width: 768px) {
+        .add-form-content {
+            flex-direction: column;
+        }
+
+        .add-form-image-preview {
+            min-height: 300px;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn-custom {
+            width: 100%;
+        }
+    }
+</style>
+<!-- Modal Overlay -->
+<div class="modal-overlay">
+    <div class="add-form-container">
+        <!-- Close Button -->
+        <button type="button" class="modal-close" onclick="window.history.back();">&times;</button>
+
+        <div class="add-form-content">
+            <!-- Left Side - Form -->
+            <div class="add-form-form">
+                <h2 class="add-form-title">Producer Detail</h2>
+
+                <form asp-action="Detail">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="form-group">
+                        <label asp-for="ProfilePictureURL">Profile Picture URL</label>
+                        <input asp-for="ProfilePictureURL" class="form-control" readonly />
+                        <span asp-validation-for="ProfilePictureURL" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="FullName">Full Name</label>
+                        <input asp-for="FullName" class="form-control" readonly />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Bio">Biography</label>
+                        <textarea asp-for="Bio" class="form-control" rows="4" readonly></textarea>
+                        <span asp-validation-for="Bio" class="text-danger"></span>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-danger" onclick="window.history.back();">Cancel</button>
+                        <a class="btn btn-outline-danger" asp-action="Edit" asp-controller="Producer" asp-route-id="@Model.Id">Edit</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Side - Image Preview -->
+            <div class="add-form-image-preview">
+                <div class="preview-wrapper">
+                    <img id="ProfilePicturePreview" class="preview-image" src="" alt="Preview" style="display: none;" />
+                    <div class="preview-placeholder" id="previewPlaceholder">
+                        <i class="bi bi-person-circle"></i>
+                        <p>Image preview will appear here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function(){
+            // Prevent body scroll when modal is open
+            $('body').css('overflow', 'hidden');
+
+            // Close modal on ESC key
+            $(document).keyup(function(e) {
+                if (e.key === "Escape") {
+                    window.history.back();
+                }
+            });
+
+            // Close modal when clicking outside
+            $('.modal-overlay').click(function(e) {
+                if (e.target === this) {
+                    window.history.back();
+                }
+            });
+
+            // Load initial image if URL exists
+            updatePreview();
+
+            // Update preview when URL changes
+            $("#ProfilePictureURL").on("input", function(){
+                updatePreview();
+            });
+
+            function updatePreview() {
+                var url = $("#ProfilePictureURL").val().trim();
+                var preview = document.getElementById('ProfilePicturePreview');
+                var placeholder = document.getElementById('previewPlaceholder');
+
+                if (url) {
+                    preview.src = url;
+                    preview.style.display = 'block';
+                    placeholder.style.display = 'none';
+
+                    // Handle image load error
+                    preview.onerror = function() {
+                        preview.style.display = 'none';
+                        placeholder.style.display = 'block';
+                    };
+                } else {
+                    preview.style.display = 'none';
+                    placeholder.style.display = 'block';
+                }
+            }
+        });
+    </script>
+}
