@@ -62,7 +62,6 @@
                         Complete order
                     </a>*@
                 <form method="post" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment">
-                    <input type="hidden" name="Amount" value="@amount" /> 
                     <input type="hidden" name="OrderDescription" value="Thanh toan don hang #@orderId - @userName" />
                     <input type="hidden" name="Name" value="@userName" />
                     <input type="hidden" name="OrderType" value="other" /> 

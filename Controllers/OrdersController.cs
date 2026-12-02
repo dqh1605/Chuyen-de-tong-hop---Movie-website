@@ -97,20 +97,5 @@ namespace MovieTicket.Controllers
         {
             return View();
         }
-
-        public async Task<IActionResult> CompleteOrder()
-        {
-            var items = _shoppingCart.GetShoppingCartItems();
-
-            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            string userEmailAddress = User.FindFirstValue(ClaimTypes.Email);
-
-            DateTime orderTime = DateTime.Now;
-
-            await _ordersService.StoreOrderAsync(items, userId, userEmailAddress, orderTime);
-            await _shoppingCart.ClearShoppingCartAsync();
-
-            return View("OrderCompleted");
-        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieTicket.Data;
@@ -24,6 +25,7 @@ namespace MovieTicket.Controllers
             _context = context;
         }
 
+        [Authorize(Roles = UserRoles.Admin)]
         public async Task<IActionResult> Users(int page = 1, int pageSize = 20)
         {
             var users = await _context.Users.ToListAsync();

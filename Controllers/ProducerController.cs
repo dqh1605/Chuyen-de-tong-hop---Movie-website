@@ -1,13 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieTicket.Data;
 using MovieTicket.Data.Services;
+using MovieTicket.Data.Static;
 using MovieTicket.Data.ViewModels;
 using MovieTicket.Data.ViewModels.Index;
 using MovieTicket.Models;
 
 namespace MovieTicket.Controllers
 {
+    [Authorize(Roles = UserRoles.Admin)]
     public class ProducerController : Controller
     {
         private readonly IProducerService _service;
@@ -60,6 +63,7 @@ namespace MovieTicket.Controllers
         }
 
         //Get: Rroducers/Details/Id
+        [AllowAnonymous] // trang chi tiết được liên kết từ trang phim nên mọi người đều xem được
         public async Task<IActionResult> Detail(int id)
         {
             var producerDetails = await _service.GetByIdAsync(id);

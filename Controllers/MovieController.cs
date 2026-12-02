@@ -244,13 +244,38 @@ namespace MovieTicket.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous]
-        public IActionResult StreamVideo(int id = 1)
+        [AllowAnonymous] // chỉ để bỏ qua yêu cầu Admin ở cấp lớp; việc đăng nhập được kiểm tra thủ công bên dưới
+        public async Task<IActionResult> StreamVideo(int id = 1)
         {
-            string fileName = "1.mp4";
+            if (User.Identity == null || !User.Identity.IsAuthenticated)
+            {
+                return Unauthorized();
+            }
 
-            string rootPath = Directory.GetCurrentDirectory();
-            string filePath = Path.Combine(rootPath, "VideosStorage", fileName);
+            var movie = await _service.GetMovieByIdAsync(id);
+            if (movie == null)
+            {
+                return NotFound("Movie not found");
+            }
+
+            // Chỉ Admin hoặc người đã mua phim này mới được xem
+            if (!User.IsInRole(UserRoles.Admin))
+            {
+                string userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var purchasedMovieIds = await _orderService.GetPurchasedMovieIdsByUserIdAsync(userId);
+                if (!purchasedMovieIds.Contains(id))
+                {
+                    return StatusCode(403);
+                }
+            }
+
+            // Video theo mã phim: VideosStorage/{id}.mp4. Nếu chưa có file riêng thì dùng 1.mp4 (video mẫu)
+            string videoFolder = Path.Combine(Directory.GetCurrentDirectory(), "VideosStorage");
+            string filePath = Path.Combine(videoFolder, $"{id}.mp4");
+            if (!System.IO.File.Exists(filePath))
+            {
+                filePath = Path.Combine(videoFolder, "1.mp4");
+            }
 
             if (!System.IO.File.Exists(filePath))
             {
