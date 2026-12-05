@@ -3,164 +3,59 @@
 
 @{
     ViewData["Title"] = "Sign up";
-    Layout = null;
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"] - MovieTicket</title>
+<div class="mt-auth">
+    <div class="mt-auth-card">
+        <h1>Create your account</h1>
+        <p class="text-muted mb-4">It takes less than a minute.</p>
 
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/fonts/material-icon/css/material-design-iconic-font.min.css">
-    <link rel="stylesheet" href="~/css/style.css">
-    <style>
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background-color: #1c355c;
-            color: white;
-        }
-
-        .main,
-        .sign-up,
-        .signup-content {
-            background: transparent !important;
-            margin: 0;
-            padding: 0;
-        }
-
-        .sign-up {
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .signup-form {
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 40px;
-            box-shadow: 0 0 20px rgba(255,255,255,0.15);
-        }
-
-        .button-group .btn {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 20px;
-            background-color: #ffffff;
-            color: #212529;
-            border-width: 1px;
-            border-style: solid;
-            transition: all 0.3s ease;
-        }
-
-        .button-group .btn-outline-secondary {
-            border-color: #6c757d;
-        }
-
-        .button-group .btn-outline-primary {
-            border-color: #0d6efd;
-        }
-
-
-        .button-group .btn:hover {
-            color: #ffffff;
-            background-color: #6c757d;
-            border-color: #6c757d;
-        }
-
-        .button-group .btn-outline-primary:hover {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
-        }
-
-        .button-group .btn:focus {
-            color: #ffffff;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="main">
-
-        <section class="sign-up">
-            <div class="container">
-                <div class="signup-content">
-
-                    <div class="signup-form">
-                        <h2 class="form-title text-center">Sign up</h2>
-                        @if (TempData["Error"] != null)
-                        {
-                            <div class="alert alert-danger">
-                                <span><b>Sorry!</b> - @TempData["Error"] </span>
-                            </div>
-                        }
-
-                        <form asp-action="Register" method="POST" class="register-form" id="register-form">
-                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-                            <div class="form-group">
-                                <label asp-for="FullName"><i class="zmdi zmdi-account"></i></label>
-                                <input asp-for="FullName" type="text" placeholder="Full Name" />
-                                <span asp-validation-for="FullName" class="text-danger"></span>
-                            </div>
-
-                            <div class="form-group">
-                                <label asp-for="EmailAddress"><i class="zmdi zmdi-email"></i></label>
-                                <input asp-for="EmailAddress" type="email" placeholder="Your Email" />
-                                <span asp-validation-for="EmailAddress" class="text-danger"></span>
-                            </div>
-
-                            <div class="form-group">
-                                <label asp-for="Password"><i class="zmdi zmdi-lock"></i></label>
-                                <input asp-for="Password" type="password" placeholder="Password" />
-                                <span asp-validation-for="Password" class="text-danger"></span>
-                            </div>
-
-                            <div class="form-group">
-                                <label asp-for="ConfirmPassword"><i class="zmdi zmdi-lock-outline"></i></label>
-                                <input asp-for="ConfirmPassword" type="password" placeholder="Confirm Password" />
-                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-                            </div>
-
-                            <div class="form-group form-button text-center">
-                                <input type="submit" name="signup" id="signup" class="form-submit btn btn-primary" value="Sign up" />
-                            </div>
-
-                            <div class="button-group">
-                                <a class="btn btn-outline-primary" asp-controller="Movie" asp-action="Index">Back to Home</a>
-                                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">
-                                    Already have an account
-                                </a>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div class="signup-image" style="margin-left: -5px;">
-                        <figure><img src="~/images/signup-image.jpg" alt="sign up image"></figure>
-                    </div>
-
-                </div>
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" role="alert">
+                <span><b>Sorry!</b> - @TempData["Error"] </span>
             </div>
-        </section>
-
-    </div>
-
-    <script src="~/vendor/jquery/jquery.min.js"></script>
-    <script src="~/js/main.js"></script>
-
-    @section Scripts {
-        @{
-            await Html.RenderPartialAsync("_ValidationScriptsPartial");
         }
-    }
-</body>
-</html>
+
+        <form asp-action="Register" method="POST" id="register-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" type="text" class="form-control" placeholder="Full Name" autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="EmailAddress" class="form-label"></label>
+                <input asp-for="EmailAddress" type="email" class="form-control" placeholder="Your Email" autocomplete="email" />
+                <span asp-validation-for="EmailAddress" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" placeholder="Password" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Confirm Password" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" name="signup" id="signup" class="btn btn-brand w-100">
+                <i class="bi bi-person-plus"></i> Sign up
+            </button>
+        </form>
+
+        <div class="mt-auth-links">
+            <a asp-controller="Account" asp-action="Login">Already have an account</a>
+            <a asp-controller="Movie" asp-action="Index">Back to Home</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

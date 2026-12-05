@@ -155,3 +155,24 @@ h1,h2,h3,h4,h5{color:var(--text);font-weight:700}
 .mt-summary{position:sticky;top:90px;background:var(--surface);border:1px solid var(--line);
   border-radius:var(--radius);padding:1.25rem;display:flex;flex-direction:column;gap:.9rem}
 .mt-total{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:700}
+
+/* ---- Đăng nhập, đăng ký, thông báo ---- */
+.mt-auth{display:flex;justify-content:center;padding:3rem 0 2rem}
+.mt-auth-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;padding:2rem}
+.mt-auth-card h1{font-size:1.6rem;margin:0 0 .35rem}
+.mt-auth-card .form-label{color:var(--muted);font-weight:600;font-size:.85rem}
+.mt-auth-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem;font-size:.9rem}
+.mt-auth-icon{font-size:3rem;color:var(--brand-soft)}
+.alert{border-radius:12px;border:1px solid transparent}
+.alert-danger{background:#3a1820;border-color:#7f1d1d;color:#fecaca}
+.field-validation-error,.text-danger{color:var(--danger)!important}
+
+/* ---- Gỡ đường gạch chân kiểu Materia ở các ô nhập ---- */
+[contenteditable].form-control,[type=email].form-control,[type=password].form-control,[type=tel].form-control,
+[type=text].form-control,input.form-control,input[type=email],input[type=number],input[type=password],
+input[type=text],textarea,textarea.form-control,select,select.form-control{box-shadow:none}
+[contenteditable].form-control:focus,[type=email].form-control:focus,[type=password].form-control:focus,
+[type=tel].form-control:focus,[type=text].form-control:focus,input.form-control:focus,input[type=email]:focus,
+input[type=number]:focus,input[type=password]:focus,input[type=text]:focus,textarea.form-control:focus,
+textarea:focus,select:focus,select.form-control:focus{box-shadow:0 0 0 3px rgba(139,92,246,.25);border-color:var(--brand-2)}

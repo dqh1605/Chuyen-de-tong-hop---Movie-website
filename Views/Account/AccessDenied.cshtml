@@ -1,10 +1,12 @@
-﻿<div class="row">
-    <div class="col-md-6 offset-3 alert alert-danger text-center">
-        <h2>You are not allowed to access this page</h2>
-        <p>Please, click the button below to be redirected to the home page.</p>
-        <hr />
-        <p>
-            <a asp-controller="Movie" asp-action="Index" class="btn btn-outline-success">Home Page</a>
-        </p>
+﻿@{
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="mt-auth">
+    <div class="mt-auth-card text-center">
+        <i class="bi bi-shield-lock-fill mt-auth-icon" style="color:var(--danger)"></i>
+        <h1 class="mt-2">You are not allowed to access this page</h1>
+        <p class="text-muted mb-4">Please click the button below to be redirected to the home page.</p>
+        <a asp-controller="Movie" asp-action="Index" class="btn btn-brand w-100">Home Page</a>
     </div>
 </div>
