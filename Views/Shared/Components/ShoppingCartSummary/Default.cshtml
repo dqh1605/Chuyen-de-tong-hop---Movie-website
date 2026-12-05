@@ -1,10 +1,14 @@
 ﻿@model int;
 
-@if (Model > 0)
+@if (User.Identity.IsAuthenticated)
 {
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-controller="Orders" asp-action="ShoppingCart">
-            <i class="bi bi-cart4"></i> @Model
+        <a class="nav-link mt-cart" asp-controller="Orders" asp-action="ShoppingCart" aria-label="Shopping cart">
+            <i class="bi bi-cart4"></i>
+            @if (Model > 0)
+            {
+                <span class="mt-cart-badge">@Model</span>
+            }
         </a>
     </li>
 }

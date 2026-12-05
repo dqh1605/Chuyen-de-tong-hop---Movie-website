@@ -2,258 +2,174 @@
 @model MovieDetailVM
 @using System.Security.Claims
 
-@{
-    ViewData["Title"] = "Movie details";
-    string currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+@functions {
+    static string Initials(string name) =>
+        string.IsNullOrWhiteSpace(name)
+            ? "?"
+            : string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0])));
 }
 
-<style>
-    .dark-card {
-        background-color: #212529;
-        color: #f8f9fa;
-        border: 1px solid #444;
-    }
+@{
+    ViewData["Title"] = "Movie details";
+    var m = Model.movie;
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+    bool expired = DateTime.Now > m.EndDate;
+}
 
-        .dark-card .card-header {
-            background-color: #0d6efd !important;
-            color: white;
-        }
+<div class="mt-wrap">
+    <section class="mt-detail" style="--img:url('@m.ImageURL')">
+        <div class="mt-detail-body">
+            <div class="mt-detail-poster k@(m.Id % 6)" role="img" aria-label="@m.Name"></div>
 
-        .dark-card .card-footer {
-            background-color: #343a40;
-            border-top: 1px solid #444;
-        }
+            <div class="mt-detail-info">
+                <span class="mt-eyebrow">@m.MovieCategory</span>
+                <h1>@m.Name</h1>
 
-    .movie-poster-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        max-height: 400px;
-    }
-
-    .rating-display {
-        color: #FFC107;
-        font-weight: bold;
-        font-size: 1.1em;
-        margin-left: 15px;
-        display: flex;
-        align-items: center;
-    }
-
-        .rating-display i {
-            margin-right: 5px;
-        }
-
-    .text-line-clamp-3 {
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 3;
-    }
-
-
-    .actor-avatar {
-        width: 80px;
-        height: 80px;
-        object-fit: cover;
-    }
-
-    .actor-container {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: start;
-    }
-
-    .actor-item {
-        flex: 0 0 25%;
-        max-width: 25%;
-        padding: 5px;
-        text-align: center;
-    }
-
-    /* Styling cho rating stars */
-    .rating-form label {
-        cursor: pointer;
-        font-size: 1.8em;
-        color: #ddd;
-        transition: color 0.2s;
-    }
-
-        .rating-form label.active {
-            color: gold;
-        }
-
-        .rating-form label:hover,
-        .rating-form label:hover ~ label {
-            color: gold;
-        }
-</style>
-
-<div class="row">
-    <div class="col-md-8 offset-2">
-        <div class="card mb-3 dark-card">
-            <div class="row g-0">
-                <div class="col-md-12">
-                    <div class="card-header">
-                        <p class="card-text">
-                            <h5 class="card-title d-flex justify-content-between align-items-center">
-                                @Model.movie.Name
-                            </h5>
-                        </p>
-                    </div>
+                <div class="mt-chips">
+                    @if (DateTime.Now >= m.StartDate && DateTime.Now <= m.EndDate)
+                    {
+                        <span class="mt-badge mt-badge-ok">AVAILABLE</span>
+                    }
+                    else if (expired)
+                    {
+                        <span class="mt-badge mt-badge-red">EXPIRED</span>
+                    }
+                    else
+                    {
+                        <span class="mt-badge mt-badge-info">UPCOMING</span>
+                    }
+                    <span class="rating-display">
+                        <i class="bi bi-star-fill"></i>
+                        @Model.AverageRatingDisplay
+                    </span>
                 </div>
 
-                <div class="col-md-12">
-                    <div class="row g-0 d-flex align-items-stretch h-100">
+                <p class="mt-desc">@m.Description</p>
 
-                        <div class="col-md-4 align-self-start">
-                            <img src="@Model.movie.ImageURL" alt="@Model.movie.Name" class="movie-poster-img">
-                        </div>
-
-                        <div class="col-md-8">
-                            <div class="card-body h-100 d-flex flex-column justify-content-between">
-                                <div>
-                                    <p class="card-text text-line-clamp-3 mb-3">@Model.movie.Description</p>
-
-                                    <p class="card-text">
-                                        <b>Producer: </b>
-                                        <a asp-controller="Producer" asp-action="Detail" asp-route-id="@Model.movie.ProducerId">
-                                            @Model.movie.Producer.FullName
-                                        </a>
-                                    </p>
-                                    <p class="card-text"><b>Category: </b>@Model.movie.MovieCategory</p>
-                                    <p class="card-text"><b>Start Date: </b>@Model.movie.StartDate.ToString("dd MMM yy")</p>
-                                    <p class="card-text"><b>End Date: </b>@Model.movie.EndDate.ToString("dd MMM yy")</p>
-
-                                    <p class="card-text mb-2">
-                                        <b>Status: </b>
-                                        @if (DateTime.Now >= Model.movie.StartDate && DateTime.Now <= Model.movie.EndDate)
-                                        {
-                                            <span class="badge bg-success text-white">AVAILABLE</span>
-                                        }
-                                        else if (DateTime.Now > Model.movie.EndDate)
-                                        {
-                                            <span class="badge bg-danger text-white">EXPIRED</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-primary text-white">UPCOMING</span>
-                                        }
-                                    </p>
-                                </div>
-
-                                <div class="mt-auto pt-2">
-                                    <p class="card-text mb-1"><b>Actors: </b></p>
-                                    <div class="actor-container">
-                                        @foreach (var actor in Model.movie.Actors_Movies.Take(4))
-                                        {
-                                            <div class="actor-item">
-                                                <a asp-controller="Actor" asp-action="Detail" asp-route-id="@actor.ActorId">
-                                                    <img class="border-info rounded-circle actor-avatar" src="@actor.Actor.ProfilePictureURL" alt="@actor.Actor.FullName" />
-                                                </a>
-                                                <small class="text-center">@actor.Actor.FullName</small>
-                                            </div>
-                                        }
-                                        @if (Model.movie.Actors_Movies.Count > 4)
-                                        {
-                                            <div class="actor-item d-flex flex-column align-items-center justify-content-center">
-                                                <small class="text-muted">+@(Model.movie.Actors_Movies.Count - 4)</small>
-                                            </div>
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <dl class="mt-facts">
+                    <div>
+                        <dt>Producer</dt>
+                        <dd>
+                            <a asp-controller="Producer" asp-action="Detail" asp-route-id="@m.ProducerId">@m.Producer.FullName</a>
+                        </dd>
                     </div>
-                </div>
+                    <div>
+                        <dt>Start date</dt>
+                        <dd>@m.StartDate.ToString("dd MMM yy")</dd>
+                    </div>
+                    <div>
+                        <dt>End date</dt>
+                        <dd>@m.EndDate.ToString("dd MMM yy")</dd>
+                    </div>
+                    <div>
+                        <dt>Price</dt>
+                        <dd>@m.Price.ToString("c", vn)</dd>
+                    </div>
+                </dl>
 
-                <div class="col-md-12">
-                    <div class="card-body text-center pt-2 pb-2">
-                        <span class="rating-display d-inline-flex justify-content-center mx-auto mb-3">
-                            <i class="bi bi-star-fill"></i>
-                            @Model.AverageRatingDisplay
-                        </span>
-                        <hr class="mt-0" />
-
-                        @if (User.Identity.IsAuthenticated && Model.IsPurchased)
+                <div>
+                    <div class="mt-eyebrow mb-2">Actors</div>
+                    <div class="mt-people">
+                        @foreach (var actor in m.Actors_Movies.Take(4))
                         {
-                            <p class="card-text">
-                                <b>Your rating:</b>
-                                <span id="currentRatingDisplay" class="text-warning fw-bold ms-2">
-                                    @(Model.UserRatingValue.HasValue? Model.UserRatingValue.ToString() + " / 5" : "Not rated")
+                            <a class="mt-person" asp-controller="Actor" asp-action="Detail" asp-route-id="@actor.ActorId">
+                                <span class="mt-avatar">
+                                    @Initials(actor.Actor.FullName)
+                                    <img src="@actor.Actor.ProfilePictureURL" alt="@actor.Actor.FullName" onerror="this.remove()" />
                                 </span>
-                            </p>
-
-                            <div class="rating-form mt-2 mb-3">
-                                <div id="ratingStars">
-                                    @for (int i = 1; i <= 5; i++)
-                                    {
-                                        <input type="radio" id="star@(i)" name="rating" value="@i" style="display: none;"
-                                               @(Model.UserRatingValue == i ? "checked" : "")
-                                               onclick="submitRating(@Model.movie.Id, @i)" />
-                                        <label for="star@(i)"
-                                               title="@i sao"
-                                               class="bi bi-star-fill @(Model.UserRatingValue.HasValue && i <= Model.UserRatingValue.Value ? "active" : "")"
-                                               data-rating="@i"></label>
-                                    }
-                                    <span id="ratingMessage" class="ms-3 text-success"></span>
-                                </div>
-                            </div>
-
-                            <div class="video-player-container mb-4">
-                                <video width="100%" height="auto" controls poster="@Model.movie.ImageURL">
-                                    <source src="@Url.Action("StreamVideo", "Movie", new { id = Model.movie.Id })" type="video/mp4">
-                                    Trình duyệt của bạn không hỗ trợ video HTML5.
-                                </video>
-                            </div>
-                        }
-                        else if (DateTime.Now <= Model.movie.EndDate)
-                        {
-                            <p class="card-text mt-3">
-                                @if (User.Identity.IsAuthenticated)
-                                {
-                                    <a class="btn btn-success text-white"
-                                       asp-controller="Orders"
-                                       asp-action="AddItemToShoppingCart"
-                                       asp-route-id="@Model.movie.Id">
-                                        <i class="bi bi-cart-plus"></i> Add to Cart (Price @Model.movie.Price.ToString("c", new System.Globalization.CultureInfo("vi-VN")))
-                                    </a>
-                                }
-                                else
-                                {
-                                    <a class="btn btn-success text-white"
-                                       asp-controller="Account"
-                                       asp-action="Login">
-                                        <i class="bi bi-cart-plus"></i> Buy now (@Model.movie.Price.ToString("c", new System.Globalization.CultureInfo("vi-VN")))
-                                    </a>
-                                }
-                            </p>
-                        }
-                    </div>
-                </div>
-
-                <div class="col-md-12">
-                    <p class="card-text float-end">
-                        <a class="btn btn-outline-primary" asp-action="Index">
-                            Back to List
-                        </a>
-
-                        @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
-                        {
-                            <a asp-controller="Movie" asp-action="Edit" asp-route-id="@Model.movie.Id" class="btn btn-warning">
-                                <i class="bi bi-pencil-square"></i> Edit
+                                <span>@actor.Actor.FullName</span>
                             </a>
                         }
-                    </p>
+                        @if (m.Actors_Movies.Count > 4)
+                        {
+                            <span class="mt-person text-muted">+@(m.Actors_Movies.Count - 4)</span>
+                        }
+                    </div>
+                </div>
+
+                @if (User.Identity.IsAuthenticated && Model.IsPurchased)
+                {
+                    <div class="mt-panel">
+                        <p class="mb-1">
+                            <b>Your rating:</b>
+                            <span id="currentRatingDisplay" class="text-warning fw-bold ms-2">
+                                @(Model.UserRatingValue.HasValue? Model.UserRatingValue.ToString() + " / 5" : "Not rated")
+                            </span>
+                        </p>
+
+                        <div class="rating-form">
+                            <div id="ratingStars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <input type="radio" id="star@(i)" name="rating" value="@i" style="display: none;"
+                                           @(Model.UserRatingValue == i ? "checked" : "")
+                                           onclick="submitRating(@m.Id, @i)" />
+                                    <label for="star@(i)"
+                                           title="@i sao"
+                                           class="bi bi-star-fill @(Model.UserRatingValue.HasValue && i <= Model.UserRatingValue.Value ? "active" : "")"
+                                           data-rating="@i"></label>
+                                }
+                                <span id="ratingMessage" class="ms-3 text-success"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-player video-player-container">
+                        <video width="100%" height="auto" controls poster="@m.ImageURL">
+                            <source src="@Url.Action("StreamVideo", "Movie", new { id = m.Id })" type="video/mp4">
+                            Trình duyệt của bạn không hỗ trợ video HTML5.
+                        </video>
+                    </div>
+                }
+                else if (!expired)
+                {
+                    <div class="mt-panel d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <div class="text-muted small">One-time purchase</div>
+                            <div class="fs-4 fw-bold">@m.Price.ToString("c", vn)</div>
+                        </div>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <a class="btn btn-brand"
+                               asp-controller="Orders"
+                               asp-action="AddItemToShoppingCart"
+                               asp-route-id="@m.Id">
+                                <i class="bi bi-cart-plus"></i> Add to Cart
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-brand"
+                               asp-controller="Account"
+                               asp-action="Login">
+                                <i class="bi bi-cart-plus"></i> Log in to buy
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-panel text-muted">This movie is no longer available for purchase.</div>
+                }
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-ghost" asp-action="Index">
+                        <i class="bi bi-arrow-left"></i> Back to List
+                    </a>
+
+                    @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Movie" asp-action="Edit" asp-route-id="@m.Id" class="btn btn-brand">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </a>
+                    }
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 </div>
 
 @section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
     <script>
         // Khởi tạo hiển thị sao khi trang load
         $(document).ready(function() {
@@ -306,9 +222,6 @@
 
                     // Cập nhật hiển thị sao
                     updateStarDisplay();
-
-                    setTimeout(() => {
-                    }, 3000);
                 },
                 error: function (xhr, status, error) {
                     console.error("Lỗi AJAX:", error);

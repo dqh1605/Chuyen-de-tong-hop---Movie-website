@@ -1,0 +1,51 @@
+@using MovieTicket.Data.ViewModels
+@model MovieVM
+
+@{
+    var m = Model.movie;
+    bool isMine = string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "MyMovie", StringComparison.OrdinalIgnoreCase);
+    bool expired = DateTime.Now > m.EndDate;
+    bool upcoming = DateTime.Now < m.StartDate;
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+}
+
+<article class="mt-card">
+    <div class="mt-poster k@(m.Id % 6)" style="--img:url('@m.ImageURL')">
+        <a class="mt-poster-link" asp-controller="Movie" asp-action="Detail" asp-route-id="@m.Id" aria-label="@m.Name"></a>
+
+        @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+        {
+            <a class="mt-edit" asp-controller="Movie" asp-action="Edit" asp-route-id="@m.Id" aria-label="Edit @m.Name"><i class="bi bi-pencil-square"></i></a>
+        }
+
+        <span class="mt-rate"><i class="bi bi-star-fill"></i> @Model.AverageRating</span>
+
+        @if (expired)
+        {
+            <span class="mt-chip mt-chip-red">Expired</span>
+        }
+        else if (upcoming)
+        {
+            <span class="mt-chip">Upcoming</span>
+        }
+    </div>
+
+    <h3 class="mt-title"><a asp-controller="Movie" asp-action="Detail" asp-route-id="@m.Id">@m.Name</a></h3>
+    <p class="mt-meta">@m.MovieCategory &middot; <span class="mt-price">@m.Price.ToString("c", vn)</span></p>
+    <p class="mt-dates">@m.StartDate.ToString("dd MMM yy") &ndash; @m.EndDate.ToString("dd MMM yy")</p>
+
+    <div class="mt-card-actions">
+        <a class="btn btn-ghost btn-sm" asp-controller="Movie" asp-action="Detail" asp-route-id="@m.Id">
+            <i class="bi bi-eye-fill"></i> @(isMine ? "Watch" : "Details")
+        </a>
+        @if (!isMine)
+        {
+            <a class="btn btn-brand btn-sm @(expired ? "disabled" : "")"
+               asp-controller="Orders"
+               asp-action="AddItemToShoppingCart"
+               asp-route-id="@m.Id">
+                <i class="bi bi-cart-plus"></i> Cart
+            </a>
+        }
+    </div>
+</article>

@@ -3,88 +3,66 @@
 
 @{
     ViewData["Title"] = "Shopping cart summary";
-}
-
-@{
-    var amount = Model.ShoppingCartTotal;
 
     var orderId = DateTime.Now.Ticks.ToString();
-
     var userName = User.Identity.IsAuthenticated ? User.Identity.Name : "Guest";
+    var vn = new System.Globalization.CultureInfo("vi-VN");
 }
 
-<div class="row">
-    <div class="col-md-8 offset-2">
-        <div class="text-center">
-            <h2>You shopping cart summary</h2>
-        </div>
+<div class="mt-wrap">
+    <h2 class="mt-section-title">Your shopping cart</h2>
 
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Selected item</th>
-                    <th>Movie</th>
-                    <th>Price</th>
-                    <th>Remove</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
+    @if (!Model.shoppingCartItems.Any())
+    {
+        <div class="mt-empty">
+            <i class="bi bi-cart4" style="font-size:2.5rem"></i>
+            <p class="mt-3">Your cart is empty.</p>
+            <a class="btn btn-brand" asp-controller="Movie" asp-action="Index">Browse movies</a>
+        </div>
+    }
+    else
+    {
+        <div class="mt-cart-layout">
+            <div>
                 @foreach (var item in Model.shoppingCartItems)
                 {
-                    <tr id="row-@item.Movie.Id">
-                        <td class="align-middle">@item.Movie.Name</td>
-                        <td class="align-middle">@item.Movie.Price.ToString("c", new System.Globalization.CultureInfo("vi-VN"))</td>
-                        <td class="align-middle">@((item.Movie.Price).ToString("c", new System.Globalization.CultureInfo("vi-VN")))</td>
-                        <td class="align-middle">
-                            <a class="text-danger js-remove-item" href="#" data-movie-id="@item.Movie.Id" data-row-id="row-@item.Movie.Id">
-                                <i class="bi bi-cart-dash"></i>
-                            </a>
-                        </td>
-                    </tr>
+                    <div class="cart-item" id="row-@item.Movie.Id">
+                        <div class="cart-thumb k@(item.Movie.Id % 6)" style="--img:url('@item.Movie.ImageURL')"></div>
+                        <div class="cart-info">
+                            <b>@item.Movie.Name</b>
+                            <span class="text-muted small">@item.Movie.MovieCategory</span>
+                        </div>
+                        <div class="cart-price">@item.Movie.Price.ToString("c", vn)</div>
+                        <a class="cart-remove js-remove-item" href="#" title="Remove" aria-label="Remove @item.Movie.Name"
+                           data-movie-id="@item.Movie.Id" data-row-id="row-@item.Movie.Id">
+                            <i class="bi bi-cart-dash"></i>
+                        </a>
+                    </div>
                 }
-            </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="2"></td>
-                    <td><b>Total:</b></td>
-                    <td id="grand-total-amount">
-                        @Model.ShoppingCartTotal.ToString("c", new System.Globalization.CultureInfo("vi-VN"))
-                    </td>
-                    <td></td>
-                </tr>
-            </tfoot>
-        </table>
+            </div>
 
-        <div class="text-xl-end">
-            <div class="btn-group">
-                @*<a class="btn btn-outline-primary" asp-action="CompleteOrder">
-                        Complete order
-                    </a>*@
+            <aside class="mt-summary">
+                <div class="mt-eyebrow">Order summary</div>
+                <div class="mt-total">
+                    <span>Total</span>
+                    <span id="grand-total-amount">@Model.ShoppingCartTotal.ToString("c", vn)</span>
+                </div>
                 <form method="post" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment">
                     <input type="hidden" name="OrderDescription" value="Thanh toan don hang #@orderId - @userName" />
                     <input type="hidden" name="Name" value="@userName" />
-                    <input type="hidden" name="OrderType" value="other" /> 
+                    <input type="hidden" name="OrderType" value="other" />
                     <input type="hidden" name="TxnRef" value="@orderId" />
-                    <button type="submit" class="btn btn-outline-primary">
-                        Pay via VNPAY
+                    <button type="submit" class="btn btn-brand w-100">
+                        <i class="bi bi-credit-card"></i> Pay via VNPAY
                     </button>
                 </form>
-                <div id="paypal-btn"></div>
-                <span style="padding:5px"></span>
-                <a class="btn btn-outline-success" asp-controller="Movie" asp-action="Index">
-                    Add more items
-                </a>
-            </div>
+                <a class="btn btn-ghost" asp-controller="Movie" asp-action="Index">Add more items</a>
+            </aside>
         </div>
-
-    </div>
+    }
 </div>
-}
 
 @section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
     <script>
         $(document).ready(function () {
             $('.js-remove-item').on('click', function (e) {
@@ -105,14 +83,16 @@
                     success: function (response) {
                         $tableRow.remove();
 
+                        if ($('.cart-item').length === 0) {
+                            location.reload();
+                            return;
+                        }
 
                         if (response && response.newTotal) {
                             $grandTotalDisplay.text(response.newTotal);
                         } else {
                             location.reload();
                         }
-
-                        console.log("Item removed successfully.");
                     },
                     error: function (xhr, status, error) {
                         alert("Error: " + error);
