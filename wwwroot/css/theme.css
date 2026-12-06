@@ -176,3 +176,13 @@ input[type=text],textarea,textarea.form-control,select,select.form-control{box-s
 [type=tel].form-control:focus,[type=text].form-control:focus,input.form-control:focus,input[type=email]:focus,
 input[type=number]:focus,input[type=password]:focus,input[type=text]:focus,textarea.form-control:focus,
 textarea:focus,select:focus,select.form-control:focus{box-shadow:0 0 0 3px rgba(139,92,246,.25);border-color:var(--brand-2)}
+
+/* ---- Nút hiện/ẩn mật khẩu ---- */
+.mt-pass{position:relative}
+.mt-pass .form-control{padding-right:2.9rem}
+.mt-pass-toggle{position:absolute;top:0;right:0;height:100%;width:2.9rem;display:flex;align-items:center;
+  justify-content:center;background:transparent;border:0;border-radius:0 10px 10px 0;color:var(--muted);cursor:pointer}
+.mt-pass-toggle:hover{color:#fff}
+.mt-pass-toggle:focus-visible{outline:2px solid var(--brand-soft);outline-offset:-2px}
+/* Edge và IE tự thêm nút hiện mật khẩu riêng, ẩn đi để khỏi bị hai nút */
+input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
