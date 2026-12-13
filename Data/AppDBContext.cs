@@ -60,6 +60,21 @@ namespace MovieTicket.Data
                 .WithMany(r => r.Ratings)
                 .HasForeignKey(u => u.UserId);
 
+            //Subscription relationships
+            modelBuilder.Entity<UserSubscription>()
+                .HasOne(s => s.User).WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<UserSubscription>()
+                .HasOne(s => s.Plan).WithMany(p => p.UserSubscriptions).HasForeignKey(s => s.PlanId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<UserSubscription>()
+                .HasIndex(s => new { s.UserId, s.Status, s.EndDate });
+
+            modelBuilder.Entity<PaymentTransaction>()
+                .HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<PaymentTransaction>()
+                .HasOne(t => t.Subscription).WithMany().HasForeignKey(t => t.SubscriptionId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<PaymentTransaction>()
+                .HasIndex(t => t.TxnRef).IsUnique();
+
             base.OnModelCreating(modelBuilder);
         }
 
@@ -77,6 +92,11 @@ namespace MovieTicket.Data
 
         //Bang cho Rating
         public DbSet<Rating> Ratings { get; set; }
+
+        //Subscription related tables
+        public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; }
+        public DbSet<UserSubscription> UserSubscriptions { get; set; }
+        public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
         }
 }
 

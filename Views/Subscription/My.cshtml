@@ -1,0 +1,81 @@
+﻿@using MovieTicket.Data.Enums
+@using MovieTicket.Data.ViewModels
+@model SubscriptionInfoVM
+
+@{
+    ViewData["Title"] = "My subscription";
+    var now = DateTime.Now;
+    bool everSubscribed = Model.History.Any();
+}
+
+<div class="mt-wrap">
+    <h2 class="mt-section-title">My subscription</h2>
+
+    <section class="mt-panel mt-sub-card">
+        @if (Model.HasActive)
+        {
+            <span class="mt-badge mt-badge-ok align-self-start">ACTIVE</span>
+            <h3 class="mb-0">@Model.CurrentPlanName</h3>
+            <p class="mt-desc mb-0">
+                Active until <b>@Model.ActiveUntil.GetValueOrDefault().ToString("dd MMM yyyy HH:mm")</b>
+                (@Model.DaysLeft days left).
+            </p>
+        }
+        else if (everSubscribed)
+        {
+            <span class="mt-badge mt-badge-red align-self-start">EXPIRED</span>
+            <h3 class="mb-0">Your subscription has ended</h3>
+            <p class="mt-desc mb-0">Renew to keep watching the movies included in a plan.</p>
+        }
+        else
+        {
+            <span class="mt-badge mt-badge-info align-self-start">NO SUBSCRIPTION</span>
+            <h3 class="mb-0">You have not subscribed yet</h3>
+            <p class="mt-desc mb-0">Choose a plan to watch the movies included in subscriptions.</p>
+        }
+
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            @if (Model.RenewPlanId.HasValue)
+            {
+                <form asp-controller="Subscription" asp-action="Subscribe" method="post">
+                    <input type="hidden" name="planId" value="@Model.RenewPlanId" />
+                    <button type="submit" class="btn btn-brand">
+                        <i class="bi bi-arrow-repeat"></i> Renew &middot; @Model.RenewPlanName
+                    </button>
+                </form>
+            }
+            <a class="btn btn-ghost" asp-controller="Subscription" asp-action="Plans">View plans</a>
+        </div>
+    </section>
+
+    @if (everSubscribed)
+    {
+        <h3 class="mt-section-title">History</h3>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.History)
+                    {
+                        string label = s.Status == SubscriptionStatus.Expired || s.EndDate < now
+                            ? "Expired"
+                            : (s.StartDate > now ? "Scheduled" : "Active");
+                        <tr>
+                            <td>@s.Plan.Name</td>
+                            <td>@s.StartDate.GetValueOrDefault().ToString("dd MMM yyyy")</td>
+                            <td>@s.EndDate.GetValueOrDefault().ToString("dd MMM yyyy")</td>
+                            <td>@label</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

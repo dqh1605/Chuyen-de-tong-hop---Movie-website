@@ -14,7 +14,7 @@ namespace MovieTicket.Data.ViewModels
         [Required(ErrorMessage = "Description is required")]
         public string Description { get; set; }
 
-        [Display(Name = "Price in $")]
+        [Display(Name = "Price (VND)")]
         [Required(ErrorMessage = "Price is required")]
         public int Price { get; set; }
 
@@ -33,6 +33,9 @@ namespace MovieTicket.Data.ViewModels
         [Display(Name = "Select Movie Category")]
         [Required(ErrorMessage = "Movie Category is required")]
         public MovieCategory MovieCategory { get; set; }
+
+        [Display(Name = "Access type")]
+        public MovieAccessType AccessType { get; set; } = MovieAccessType.PayPerView;
 
         //Relationships
         [Display(Name = "Select actor(s)")]

@@ -49,6 +49,8 @@ namespace MovieTicket
 
             //payment service
             builder.Services.AddScoped<IVnPayService, VnPayService>();
+            builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+            builder.Services.AddScoped<IPaymentService, PaymentService>();
 
             //dashboard
             builder.Services.AddScoped<IDashboardService, DashboardService>();

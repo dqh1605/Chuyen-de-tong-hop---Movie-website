@@ -1,4 +1,5 @@
-﻿@using MovieTicket.Data.ViewModels.Index
+﻿@using MovieTicket.Data
+@using MovieTicket.Data.ViewModels.Index
 @model MovieIndexViewModel
 
 @{
@@ -20,7 +21,7 @@
                 <p class="mt-clamp">@f.Description</p>
                 <div class="mt-hero-actions">
                     <a class="btn btn-brand" asp-action="Detail" asp-route-id="@f.Id"><i class="bi bi-eye-fill"></i> Show details</a>
-                    @if (DateTime.Now <= f.EndDate)
+                    @if (MovieAccess.CanBuy(f, DateTime.Now))
                     {
                         <a class="btn btn-ghost" asp-controller="Orders" asp-action="AddItemToShoppingCart" asp-route-id="@f.Id">
                             <i class="bi bi-cart-plus"></i> Add to cart &middot; @f.Price.ToString("c", vn)

@@ -24,6 +24,7 @@ namespace MovieTicket.Data.Services
                 StartDate = data.StartDate,
                 EndDate = data.EndDate,
                 MovieCategory = data.MovieCategory,
+                AccessType = data.AccessType,
                 ProducerId = data.ProducerId
             };
             await _context.Movies.AddAsync(newMovie);
@@ -90,6 +91,7 @@ namespace MovieTicket.Data.Services
                 dbMovie.StartDate = data.StartDate;
                 dbMovie.EndDate = data.EndDate;
                 dbMovie.MovieCategory = data.MovieCategory;
+                dbMovie.AccessType = data.AccessType;
                 dbMovie.ProducerId = data.ProducerId;
                 await _context.SaveChangesAsync();
             }

@@ -18,12 +18,14 @@ namespace MovieTicket.Controllers
         private readonly IMovieService _service;
         private readonly IOrderService _orderService;
         private readonly IRatingService _ratingService;
+        private readonly ISubscriptionService _subscriptionService;
 
-        public MovieController(IMovieService service, IOrderService orderService, IRatingService ratingService)
+        public MovieController(IMovieService service, IOrderService orderService, IRatingService ratingService, ISubscriptionService subscriptionService)
         {
             _service = service;
             _orderService = orderService;
             _ratingService = ratingService;
+            _subscriptionService = subscriptionService;
         }
 
         // async để xử lý bất đồng bộ, cho các ứng dụng có lượng truy cập cao
@@ -79,15 +81,27 @@ namespace MovieTicket.Controllers
         public async Task<IActionResult> Detail(int id)
         {
             var movieDetail = await _service.GetMovieByIdAsync(id);
+            if (movieDetail == null)
+            {
+                return NotFound();
+            }
+
             double avgRating = await _ratingService.GetAverageRating(id);
             string userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             int? userRating = null;
             bool isPurchased = false;
+            bool hasSubscriptionAccess = false;
 
             if (!string.IsNullOrEmpty(userId))
             {
                 var purchasedMovieIds = await _orderService.GetPurchasedMovieIdsByUserIdAsync(userId);
                 isPurchased = purchasedMovieIds.Contains(id);
+
+                // Phim thuộc gói, đang trong khoảng StartDate - EndDate và người dùng có thuê bao còn hạn
+                if (MovieAccess.IsWatchableBySubscription(movieDetail, DateTime.Now))
+                {
+                    hasSubscriptionAccess = await _subscriptionService.HasActiveSubscriptionAsync(userId);
+                }
 
                 userRating = await _ratingService.GetUserRatingForMovie(id, userId);
             }
@@ -97,6 +111,7 @@ namespace MovieTicket.Controllers
                 movie = movieDetail,
                 AverageRatingDisplay = avgRating > 0 ? avgRating.ToString("0.0") : "N/A",
                 IsPurchased = isPurchased,
+                HasSubscriptionAccess = hasSubscriptionAccess,
                 UserRatingValue = userRating
             };
             return View(viewModel);
@@ -179,6 +194,7 @@ namespace MovieTicket.Controllers
                 EndDate = movieDetails.EndDate,
                 ImageURL = movieDetails.ImageURL,
                 MovieCategory = movieDetails.MovieCategory,
+                AccessType = movieDetails.AccessType,
                 ProducerId = movieDetails.ProducerId,
                 ActorIds = movieDetails.Actors_Movies.Select(n => n.ActorId).ToList(),
             };
@@ -258,12 +274,19 @@ namespace MovieTicket.Controllers
                 return NotFound("Movie not found");
             }
 
-            // Chỉ Admin hoặc người đã mua phim này mới được xem
+            // Chỉ Admin, người đã mua phim này, hoặc người có thuê bao còn hạn (với phim thuộc gói) mới được xem
             if (!User.IsInRole(UserRoles.Admin))
             {
                 string userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 var purchasedMovieIds = await _orderService.GetPurchasedMovieIdsByUserIdAsync(userId);
-                if (!purchasedMovieIds.Contains(id))
+                bool allowed = purchasedMovieIds.Contains(id);
+
+                if (!allowed && MovieAccess.IsWatchableBySubscription(movie, DateTime.Now))
+                {
+                    allowed = await _subscriptionService.HasActiveSubscriptionAsync(userId);
+                }
+
+                if (!allowed)
                 {
                     return StatusCode(403);
                 }

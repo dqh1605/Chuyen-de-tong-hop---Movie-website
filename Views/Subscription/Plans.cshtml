@@ -1,0 +1,76 @@
+﻿@using MovieTicket.Data.ViewModels
+@model SubscriptionPlansVM
+
+@{
+    ViewData["Title"] = "Subscription plans";
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+    bool loggedIn = User.Identity != null && User.Identity.IsAuthenticated;
+    bool hasActive = Model.Info != null && Model.Info.HasActive;
+}
+
+<div class="mt-wrap">
+    <div class="mt-plans-head">
+        <span class="mt-eyebrow">Subscription plans</span>
+        <h1>Choose the plan that fits you</h1>
+        <p class="text-muted mb-0">
+            Watch every movie included in a plan while your subscription is active.
+            Plans do not renew automatically.
+        </p>
+    </div>
+
+    @if (hasActive)
+    {
+        <div class="mt-notice">
+            <i class="bi bi-check-circle-fill"></i>
+            Your subscription is active until <b>@Model.Info.ActiveUntil.GetValueOrDefault().ToString("dd MMM yyyy")</b>.
+            Subscribing again adds the new period after it ends.
+        </div>
+    }
+
+    @if (!Model.Plans.Any())
+    {
+        <div class="mt-empty">
+            <i class="bi bi-credit-card-2-front" style="font-size:2.5rem"></i>
+            <p class="mt-3">No subscription plans are available right now.</p>
+        </div>
+    }
+    else
+    {
+        <div class="mt-plans">
+            @foreach (var plan in Model.Plans)
+            {
+                <div class="mt-plan">
+                    <h2>@plan.Name</h2>
+                    <div class="mt-plan-price">@plan.Price.ToString("c", vn)</div>
+                    <div class="text-muted small">@plan.DurationDays days</div>
+
+                    @if (!string.IsNullOrWhiteSpace(plan.Description))
+                    {
+                        <p class="mt-desc mb-0">@plan.Description</p>
+                    }
+
+                    <ul class="mt-plan-list">
+                        <li>Watch all movies included in a plan</li>
+                        <li>Pay securely with VNPAY</li>
+                    </ul>
+
+                    @if (loggedIn)
+                    {
+                        <form asp-controller="Subscription" asp-action="Subscribe" method="post">
+                            <input type="hidden" name="planId" value="@plan.Id" />
+                            <button type="submit" class="btn btn-brand w-100">
+                                <i class="bi bi-credit-card"></i> @(hasActive ? "Extend" : "Subscribe")
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-brand w-100" asp-controller="Account" asp-action="Login">
+                            <i class="bi bi-box-arrow-in-right"></i> Log in to subscribe
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

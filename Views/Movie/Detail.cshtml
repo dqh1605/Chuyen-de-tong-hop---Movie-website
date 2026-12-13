@@ -1,4 +1,6 @@
-﻿@using MovieTicket.Data.ViewModels
+﻿@using MovieTicket.Data
+@using MovieTicket.Data.Enums
+@using MovieTicket.Data.ViewModels
 @model MovieDetailVM
 @using System.Security.Claims
 
@@ -14,6 +16,7 @@
     var m = Model.movie;
     var vn = new System.Globalization.CultureInfo("vi-VN");
     bool expired = DateTime.Now > m.EndDate;
+    bool canWatch = User.Identity.IsAuthenticated && (Model.IsPurchased || Model.HasSubscriptionAccess);
 }
 
 <div class="mt-wrap">
@@ -87,7 +90,7 @@
                     </div>
                 </div>
 
-                @if (User.Identity.IsAuthenticated && Model.IsPurchased)
+                @if (canWatch)
                 {
                     <div class="mt-panel">
                         <p class="mb-1">
@@ -114,6 +117,11 @@
                         </div>
                     </div>
 
+                    @if (!Model.IsPurchased)
+                    {
+                        <div class="mt-notice"><i class="bi bi-stars"></i> Included in your subscription</div>
+                    }
+
                     <div class="mt-player video-player-container">
                         <video width="100%" height="auto" controls poster="@m.ImageURL">
                             <source src="@Url.Action("StreamVideo", "Movie", new { id = m.Id })" type="video/mp4">
@@ -121,35 +129,59 @@
                         </video>
                     </div>
                 }
-                else if (!expired)
-                {
-                    <div class="mt-panel d-flex flex-wrap align-items-center justify-content-between gap-3">
-                        <div>
-                            <div class="text-muted small">One-time purchase</div>
-                            <div class="fs-4 fw-bold">@m.Price.ToString("c", vn)</div>
-                        </div>
-                        @if (User.Identity.IsAuthenticated)
-                        {
-                            <a class="btn btn-brand"
-                               asp-controller="Orders"
-                               asp-action="AddItemToShoppingCart"
-                               asp-route-id="@m.Id">
-                                <i class="bi bi-cart-plus"></i> Add to Cart
-                            </a>
-                        }
-                        else
-                        {
-                            <a class="btn btn-brand"
-                               asp-controller="Account"
-                               asp-action="Login">
-                                <i class="bi bi-cart-plus"></i> Log in to buy
-                            </a>
-                        }
-                    </div>
-                }
                 else
                 {
-                    <div class="mt-panel text-muted">This movie is no longer available for purchase.</div>
+                    bool canBuy = MovieAccess.CanBuy(m, DateTime.Now);
+                    bool inPlan = MovieAccess.IsInPlan(m) && !expired;
+
+                    if (canBuy)
+                    {
+                        <div class="mt-panel d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="text-muted small">One-time purchase</div>
+                                <div class="fs-4 fw-bold">@m.Price.ToString("c", vn)</div>
+                            </div>
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                <a class="btn btn-brand"
+                                   asp-controller="Orders"
+                                   asp-action="AddItemToShoppingCart"
+                                   asp-route-id="@m.Id">
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-brand"
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    <i class="bi bi-cart-plus"></i> Log in to buy
+                                </a>
+                            }
+                        </div>
+                    }
+
+                    if (inPlan)
+                    {
+                        <div class="mt-panel d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="text-muted small">@(m.AccessType == MovieAccessType.Subscription ? "Subscription only" : "Also included in a subscription")</div>
+                                <div class="fw-bold">Watch with a subscription plan</div>
+                                @if (DateTime.Now < m.StartDate)
+                                {
+                                    <div class="text-muted small">Available from @m.StartDate.ToString("dd MMM yy")</div>
+                                }
+                            </div>
+                            <a class="btn @(canBuy ? "btn-ghost" : "btn-brand")" asp-controller="Subscription" asp-action="Plans">
+                                <i class="bi bi-stars"></i> View plans
+                            </a>
+                        </div>
+                    }
+
+                    if (!canBuy && !inPlan)
+                    {
+                        <div class="mt-panel text-muted">This movie is no longer available.</div>
+                    }
                 }
 
                 <div class="d-flex flex-wrap gap-2">

@@ -1,3 +1,4 @@
+﻿@using MovieTicket.Data.Enums
 @using MovieTicket.Data.ViewModels
 @model MovieVM
 
@@ -28,17 +29,21 @@
         {
             <span class="mt-chip">Upcoming</span>
         }
+        else if (m.AccessType != MovieAccessType.PayPerView)
+        {
+            <span class="mt-chip">@(m.AccessType == MovieAccessType.Subscription ? "Subscription" : "In plan")</span>
+        }
     </div>
 
     <h3 class="mt-title"><a asp-controller="Movie" asp-action="Detail" asp-route-id="@m.Id">@m.Name</a></h3>
-    <p class="mt-meta">@m.MovieCategory &middot; <span class="mt-price">@m.Price.ToString("c", vn)</span></p>
+    <p class="mt-meta">@m.MovieCategory &middot; <span class="mt-price">@(m.AccessType == MovieAccessType.Subscription ? "Subscription" : m.Price.ToString("c", vn))</span></p>
     <p class="mt-dates">@m.StartDate.ToString("dd MMM yy") &ndash; @m.EndDate.ToString("dd MMM yy")</p>
 
     <div class="mt-card-actions">
         <a class="btn btn-ghost btn-sm" asp-controller="Movie" asp-action="Detail" asp-route-id="@m.Id">
             <i class="bi bi-eye-fill"></i> @(isMine ? "Watch" : "Details")
         </a>
-        @if (!isMine)
+        @if (!isMine && m.AccessType != MovieAccessType.Subscription)
         {
             <a class="btn btn-brand btn-sm @(expired ? "disabled" : "")"
                asp-controller="Orders"

@@ -9,5 +9,9 @@ namespace MovieTicket.Models.VNPay
         public string OrderDescription { get; set; }
         public string Name { get; set; }
 
+        // Do server gán, không nhận giá trị từ form
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+        public string? TxnRef { get; set; }
+
     }
 }

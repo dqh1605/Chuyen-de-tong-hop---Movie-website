@@ -186,3 +186,17 @@ textarea:focus,select:focus,select.form-control:focus{box-shadow:0 0 0 3px rgba(
 .mt-pass-toggle:focus-visible{outline:2px solid var(--brand-soft);outline-offset:-2px}
 /* Edge và IE tự thêm nút hiện mật khẩu riêng, ẩn đi để khỏi bị hai nút */
 input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
+
+/* ---- Thuê bao ---- */
+.mt-plans-head{text-align:center;padding:2.5rem 0 1.5rem;display:flex;flex-direction:column;gap:.6rem}
+.mt-plans-head h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:0}
+.mt-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,320px));gap:1.4rem;justify-content:center;padding:1.5rem 0 3rem}
+.mt-plan{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.75rem;display:flex;flex-direction:column;gap:.8rem}
+.mt-plan h2{font-size:1.25rem;margin:0}
+.mt-plan-price{font-size:2rem;font-weight:800}
+.mt-plan-list{margin:0;padding-left:1.1rem;color:#c8c8e0;font-size:.92rem;line-height:1.9;flex:1}
+.mt-notice{background:#1e1b3a;border:1px solid #3b3566;color:#ddd6fe;border-radius:12px;padding:.8rem 1rem;margin:0 0 1.25rem}
+.mt-sub-card{display:flex;flex-direction:column;gap:.7rem;max-width:640px}
+.mt-flash{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;border:1px solid transparent}
+.mt-flash-ok{background:#12301f;border-color:#14532d;color:#bbf7d0}
+.mt-flash-err{background:#3a1820;border-color:#7f1d1d;color:#fecaca}

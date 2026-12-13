@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using MovieTicket.Data.Enums;
 using MovieTicket.Data.Static;
 using MovieTicket.Models;
@@ -12,7 +13,19 @@ namespace MovieTicket.Data
             using (var serviceScope = applicationBuilder.ApplicationServices.CreateScope())
             {
                 var context = serviceScope.ServiceProvider.GetService<AppDBContext>();
-                context.Database.EnsureCreated();
+                context.Database.Migrate();
+
+                //Subscription plans
+                if (!context.SubscriptionPlans.Any())
+                {
+                    context.SubscriptionPlans.AddRange(new List<SubscriptionPlan>()
+                    {
+                        new SubscriptionPlan() { Name = "1 month", Description = "Watch every movie included in a plan for 30 days.", Price = 89000, DurationDays = 30, IsActive = true },
+                        new SubscriptionPlan() { Name = "3 months", Description = "Best for regular viewers.", Price = 239000, DurationDays = 90, IsActive = true },
+                        new SubscriptionPlan() { Name = "12 months", Description = "A full year of movies.", Price = 849000, DurationDays = 365, IsActive = true }
+                    });
+                    context.SaveChanges();
+                }
 
                 //Actors
                 if (!context.Actors.Any())
@@ -101,7 +114,7 @@ namespace MovieTicket.Data
                         {
                             Name = "Life",
                             Description = "This is the Life movie description",
-                            Price = 39,
+                            Price = 49000,
                             ImageURL = "http://dotnethow.net/images/movies/movie-3.jpeg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(10),
@@ -112,7 +125,8 @@ namespace MovieTicket.Data
                         {
                             Name = "The Shawshank Redemption",
                             Description = "This is the Shawshank Redemption description",
-                            Price = 29,
+                            Price = 29000,
+                            AccessType = MovieAccessType.Both,
                             ImageURL = "http://dotnethow.net/images/movies/movie-1.jpeg",
                             StartDate = DateTime.Now,
                             EndDate = DateTime.Now.AddDays(3),
@@ -123,7 +137,8 @@ namespace MovieTicket.Data
                         {
                             Name = "Ghost",
                             Description = "This is the Ghost movie description",
-                            Price = 390,
+                            Price = 59000,
+                            AccessType = MovieAccessType.Subscription,
                             ImageURL = "http://dotnethow.net/images/movies/movie-4.jpeg",
                             StartDate = DateTime.Now,
                             EndDate = DateTime.Now.AddDays(7),
@@ -134,7 +149,7 @@ namespace MovieTicket.Data
                         {
                             Name = "Race",
                             Description = "This is the Race movie description",
-                            Price = 390,
+                            Price = 59000,
                             ImageURL = "http://dotnethow.net/images/movies/movie-6.jpeg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(-5),
@@ -145,7 +160,7 @@ namespace MovieTicket.Data
                         {
                             Name = "Scoob",
                             Description = "This is the Scoob movie description",
-                            Price = 39,
+                            Price = 49000,
                             ImageURL = "http://dotnethow.net/images/movies/movie-7.jpeg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(-2),
@@ -156,7 +171,8 @@ namespace MovieTicket.Data
                         {
                             Name = "Cold Soles",
                             Description = "This is the Cold Soles movie description",
-                            Price = 39,
+                            Price = 49000,
+                            AccessType = MovieAccessType.Both,
                             ImageURL = "http://dotnethow.net/images/movies/movie-8.jpeg",
                             StartDate = DateTime.Now.AddDays(3),
                             EndDate = DateTime.Now.AddDays(20),

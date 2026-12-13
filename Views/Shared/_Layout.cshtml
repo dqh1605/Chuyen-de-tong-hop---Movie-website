@@ -26,6 +26,9 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Movie" asp-action="Index"><i class="bi bi-film"></i> Movie</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Subscription" asp-action="Plans"><i class="bi bi-stars"></i> Plans</a>
+                        </li>
 
                         @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
                         {
@@ -58,13 +61,21 @@
     </header>
     <div class="container-fluid">
         <main role="main" class="pb-3">
+            @if (TempData["Flash"] != null)
+            {
+                <div class="mt-wrap"><div class="mt-flash mt-flash-ok" role="status"><i class="bi bi-check-circle-fill"></i> @TempData["Flash"]</div></div>
+            }
+            @if (TempData["FlashError"] != null)
+            {
+                <div class="mt-wrap"><div class="mt-flash mt-flash-err" role="alert"><i class="bi bi-exclamation-triangle-fill"></i> @TempData["FlashError"]</div></div>
+            }
             @RenderBody()
         </main>
     </div>
 
     <footer class="mt-footer">
         <div class="mt-wrap">
-            &copy; @DateTime.Now.Year - MovieTicket
+            &copy; 2026 - MovieTicket
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

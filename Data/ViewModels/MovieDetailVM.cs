@@ -8,5 +8,6 @@ namespace MovieTicket.Data.ViewModels
         public string AverageRatingDisplay { get; set; }
         public int? UserRatingValue { get; set; }
         public bool IsPurchased { get; set; }
+        public bool HasSubscriptionAccess { get; set; }
     }
 }

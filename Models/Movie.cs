@@ -16,6 +16,9 @@ namespace MovieTicket.Models
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public MovieCategory MovieCategory { get; set; }
+
+        // Mua lẻ, chỉ xem bằng thuê bao, hoặc cả hai
+        public MovieAccessType AccessType { get; set; } = MovieAccessType.PayPerView;
         
         //Relationships
         public List<Actor_Movie> Actors_Movies { get; set; }

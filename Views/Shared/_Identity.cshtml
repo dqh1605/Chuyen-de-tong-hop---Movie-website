@@ -31,6 +31,9 @@ else
                         <a class="dropdown-item" asp-controller="Movie" asp-action="MyMovie">
                             <i class="bi bi-list"></i> My Movies
                         </a>
+                        <a class="dropdown-item" asp-controller="Subscription" asp-action="My">
+                            <i class="bi bi-stars"></i> My Subscription
+                        </a>
                     </li>
                 }
                 @if (User.IsInRole("Admin"))

@@ -62,6 +62,9 @@
                                     asp-items="Html.GetEnumSelectList<MovieCategory>()">
                             </select>
                             <span asp-validation-for="MovieCategory" class="text-danger"></span>
+                            <label asp-for="AccessType" class="form-label mt-3">Access type</label>
+                            <select asp-for="AccessType" class="form-select" asp-items="Html.GetEnumSelectList<MovieAccessType>()"></select>
+                            <span asp-validation-for="AccessType" class="text-danger"></span>
                         </div>
 
                         <div class="col-md-6">
