@@ -1,0 +1,80 @@
+﻿@using MovieTicket.Models
+@model List<SubscriptionPlan>
+
+@{
+    ViewData["Title"] = "Subscription plans";
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+}
+
+<div class="mt-wrap">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2 class="mt-section-title">Subscription plans</h2>
+        <a class="btn btn-brand" asp-action="Create"><i class="bi bi-plus-circle"></i> Add plan</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="mt-empty">
+            <i class="bi bi-credit-card-2-front" style="font-size:2.5rem"></i>
+            <p class="mt-3">There are no plans yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Price</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var plan in Model)
+                    {
+                        <tr>
+                            <td>
+                                <b>@plan.Name</b>
+                                @if (!string.IsNullOrWhiteSpace(plan.Description))
+                                {
+                                    <div class="text-muted small">@plan.Description</div>
+                                }
+                            </td>
+                            <td>@plan.Price.ToString("c", vn)</td>
+                            <td>@plan.DurationDays days</td>
+                            <td>
+                                @if (plan.IsActive)
+                                {
+                                    <span class="mt-badge mt-badge-ok">ON SALE</span>
+                                }
+                                else
+                                {
+                                    <span class="mt-badge mt-badge-red">STOPPED</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@plan.Id">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </a>
+                                    @if (plan.IsActive)
+                                    {
+                                        <form asp-action="Deactivate" asp-route-id="@plan.Id" method="post"
+                                              onsubmit="return confirm('Stop selling this plan? Existing subscriptions stay valid.');">
+                                            <button type="submit" class="btn btn-ghost-danger btn-sm">
+                                                <i class="bi bi-slash-circle"></i> Stop selling
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

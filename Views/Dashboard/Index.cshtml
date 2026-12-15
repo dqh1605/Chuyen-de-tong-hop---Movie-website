@@ -273,6 +273,9 @@
         <div class="stat-box">
             <div class="stat-label">Current Month Total Revenue</div>
             <div class="stat-value">@Model.totalRevenue.ToString("N0") đ</div>
+            <div style="font-size:13px;opacity:.8;margin-top:6px">
+                Subscriptions: @Model.subscriptionRevenue.ToString("N0") đ &middot; Active subscribers: @Model.activeSubscriptions
+            </div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Growth Rate</div>

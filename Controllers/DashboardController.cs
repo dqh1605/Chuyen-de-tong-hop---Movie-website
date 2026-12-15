@@ -25,7 +25,9 @@ namespace MovieTicket.Controllers
                 growthRate = growthRate,
                 topMovie = _service.GetTopMovie(DateTime.Now.Month, DateTime.Now.Year).Result,
                 topMovies = _service.GetTopMovies(DateTime.Now.Month, DateTime.Now.Year, 10).Result,
-                revenueOverTime = _service.GetMonthlyRevenue(DateTime.Now.Year).Result
+                revenueOverTime = _service.GetMonthlyRevenue(DateTime.Now.Year).Result,
+                subscriptionRevenue = _service.GetSubscriptionRevenue(DateTime.Now.Month, DateTime.Now.Year).Result,
+                activeSubscriptions = _service.GetActiveSubscriptionCount().Result
             };
             return View(dashboardVM);
         }

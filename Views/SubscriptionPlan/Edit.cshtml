@@ -1,0 +1,26 @@
+﻿@model MovieTicket.Models.SubscriptionPlan
+
+@{
+    ViewData["Title"] = "Edit plan";
+}
+
+<div class="mt-auth">
+    <div class="mt-auth-card" style="max-width:560px">
+        <h1 class="mb-3">Edit plan</h1>
+
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <partial name="_PlanForm" model="Model" />
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-brand">Save</button>
+                <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

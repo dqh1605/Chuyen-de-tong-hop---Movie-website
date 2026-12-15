@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MovieTicket.Data.Enums;
 using MovieTicket.Data.ViewModels;
 using MovieTicket.Models;
 
@@ -32,6 +33,24 @@ namespace MovieTicket.Data.Services
                     monthlyRevenueArray[item.Month - 1] = item.TotalRevenue;
                 }
             }
+            // Cộng thêm doanh thu thuê bao (đã thanh toán thành công) theo tháng
+            var subscriptionRevenue = await _context.PaymentTransactions
+                .Where(t => t.PaymentType == PaymentType.Subscription
+                            && t.Status == PaymentStatus.Success
+                            && t.PaidAt != null
+                            && t.PaidAt.Value.Year == year)
+                .GroupBy(t => t.PaidAt.Value.Month)
+                .Select(g => new { Month = g.Key, Total = g.Sum(t => t.Amount) })
+                .ToListAsync();
+
+            foreach (var item in subscriptionRevenue)
+            {
+                if (item.Month >= 1 && item.Month <= 12)
+                {
+                    monthlyRevenueArray[item.Month - 1] += item.Total;
+                }
+            }
+
             return monthlyRevenueArray.ToList();
 
         }
@@ -96,7 +115,32 @@ namespace MovieTicket.Data.Services
                 .SelectMany(o => o.OrderItems)
                 .SumAsync(oi => oi.Price);
             
-            return totalRevenue;
+            return totalRevenue + await GetSubscriptionRevenue(month, year);
+        }
+
+        // Doanh thu thuê bao trong tháng (chỉ tính giao dịch đã thanh toán thành công)
+        public async Task<Double> GetSubscriptionRevenue(int month, int year)
+        {
+            int total = await _context.PaymentTransactions
+                .Where(t => t.PaymentType == PaymentType.Subscription
+                            && t.Status == PaymentStatus.Success
+                            && t.PaidAt != null
+                            && t.PaidAt.Value.Year == year
+                            && t.PaidAt.Value.Month == month)
+                .SumAsync(t => t.Amount);
+
+            return total;
+        }
+
+        // Số người dùng đang có thuê bao còn hạn
+        public async Task<int> GetActiveSubscriptionCount()
+        {
+            var now = DateTime.Now;
+            return await _context.UserSubscriptions
+                .Where(s => s.Status == SubscriptionStatus.Active && s.StartDate <= now && s.EndDate >= now)
+                .Select(s => s.UserId)
+                .Distinct()
+                .CountAsync();
         }
     }
 }
