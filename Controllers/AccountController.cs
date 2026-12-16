@@ -56,19 +56,16 @@ namespace MovieTicket.Controllers
             var user = await _userManager.FindByEmailAsync(loginVM.EmailAddress);
             if (user != null)
             {
-                var passwordCheck = await _userManager.CheckPasswordAsync(user, loginVM.Password);
-                if (passwordCheck)
+                // lockoutOnFailure: true để đếm số lần sai và khóa tạm thời
+                var result = await _signInManager.PasswordSignInAsync(user, loginVM.Password, false, lockoutOnFailure: true);
+                if (result.Succeeded)
                 {
-                    var result = await _signInManager.PasswordSignInAsync(user, loginVM.Password, false, false);
-                    if (result.Succeeded)
-                    {
-                        return RedirectToAction("Index", "Movie");
-                    }
+                    return RedirectToAction("Index", "Movie");
                 }
-                TempData["Error"] = "Wrong credentials. Please, try again!";
-                return View(loginVM);
             }
-            TempData["Error"] = "Wrong credentials. Please, try again!";
+
+            // Một thông báo chung, để không lộ email nào đã đăng ký
+            TempData["Error"] = "Wrong credentials, or the account is temporarily locked. Please try again later.";
             return View(loginVM);
         }
 
@@ -94,10 +91,13 @@ namespace MovieTicket.Controllers
                 UserName = registerVM.EmailAddress
             };
             var newUserResponse = await _userManager.CreateAsync(newUser, registerVM.Password);
-            if (newUserResponse.Succeeded)
+            if (!newUserResponse.Succeeded)
             {
-                await _userManager.AddToRoleAsync(newUser, UserRoles.User);
+                TempData["Error"] = string.Join(" ", newUserResponse.Errors.Select(e => e.Description));
+                return View(registerVM);
             }
+
+            await _userManager.AddToRoleAsync(newUser, UserRoles.User);
             return View("RegisterCompleted");
         }
 

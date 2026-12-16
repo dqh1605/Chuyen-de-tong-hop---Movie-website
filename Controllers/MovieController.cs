@@ -54,6 +54,12 @@ namespace MovieTicket.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> MyMovie(int page = 1, int pageSize = 15)
         {
+            // [AllowAnonymous] chỉ để bỏ yêu cầu Admin của lớp, nên phải tự kiểm tra đăng nhập
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return Challenge();
+            }
+
             string userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var purchasedMovieIds = await _orderService.GetPurchasedMovieIdsByUserIdAsync(userId);
             var allMovies = await _service.GetMoviesByIdsAsync(purchasedMovieIds);

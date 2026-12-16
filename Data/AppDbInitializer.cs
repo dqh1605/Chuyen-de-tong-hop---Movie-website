@@ -8,6 +8,47 @@ namespace MovieTicket.Data
 {
     public class AppDbInitializer
     {
+        // Không cấu hình mật khẩu thì không tạo và không đổi tài khoản.
+        // Nếu tài khoản đã có mà mật khẩu khác cấu hình thì đặt lại theo cấu hình
+        private static async Task SeedAccountAsync(UserManager<ApplicationUser> userManager,
+            string email, string userName, string fullName, string role, string? password)
+        {
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                return;
+            }
+
+            var user = await userManager.FindByEmailAsync(email);
+            IdentityResult result;
+            if (user == null)
+            {
+                user = new ApplicationUser
+                {
+                    FullName = fullName, UserName = userName, Email = email, EmailConfirmed = true
+                };
+                result = await userManager.CreateAsync(user, password);
+                if (result.Succeeded)
+                {
+                    result = await userManager.AddToRoleAsync(user, role);
+                }
+            }
+            else if (await userManager.CheckPasswordAsync(user, password))
+            {
+                return;
+            }
+            else
+            {
+                await userManager.RemovePasswordAsync(user);
+                result = await userManager.AddPasswordAsync(user, password);
+            }
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException($"Không thể tạo tài khoản {email}: " +
+                    string.Join(" ", result.Errors.Select(e => e.Description)));
+            }
+        }
+
         public static void Seed(IApplicationBuilder applicationBuilder)
         {
             using (var serviceScope = applicationBuilder.ApplicationServices.CreateScope())
@@ -299,39 +340,14 @@ namespace MovieTicket.Data
                     await roleManager.CreateAsync(new IdentityRole(UserRoles.User));
 
                 //Users
+                // Mật khẩu lấy từ cấu hình (user secrets hoặc biến môi trường), không ghi trong mã nguồn
                 var userManager = serviceScope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-                string adminUserEmail = "admin@etickets.com";
+                var config = serviceScope.ServiceProvider.GetRequiredService<IConfiguration>();
 
-                var adminUser = await userManager.FindByEmailAsync(adminUserEmail);
-                if (adminUser == null)
-                {
-                    var newAdminUser = new ApplicationUser()
-                    {
-                        FullName = "Admin User",
-                        UserName = "admin-user",
-                        Email = adminUserEmail,
-                        EmailConfirmed = true
-                    };
-                    await userManager.CreateAsync(newAdminUser, "Coding@1234?");
-                    await userManager.AddToRoleAsync(newAdminUser, UserRoles.Admin);
-                }
-
-
-                string appUserEmail = "user@etickets.com";
-
-                var appUser = await userManager.FindByEmailAsync(appUserEmail);
-                if (appUser == null)
-                {
-                    var newAppUser = new ApplicationUser()
-                    {
-                        FullName = "Application User",
-                        UserName = "app-user",
-                        Email = appUserEmail,
-                        EmailConfirmed = true
-                    };
-                    await userManager.CreateAsync(newAppUser, "Coding@1234?");
-                    await userManager.AddToRoleAsync(newAppUser, UserRoles.User);
-                }
+                await SeedAccountAsync(userManager, "admin@etickets.com", "admin-user", "Admin User",
+                    UserRoles.Admin, config["Seed:AdminPassword"]);
+                await SeedAccountAsync(userManager, "user@etickets.com", "app-user", "Application User",
+                    UserRoles.User, config["Seed:UserPassword"]);
             }
         }
     }
