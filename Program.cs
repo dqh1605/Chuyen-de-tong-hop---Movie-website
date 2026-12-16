@@ -79,8 +79,11 @@ namespace MovieTicket
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
 
-            AppDbInitializer.Seed(app);
-            AppDbInitializer.SeedUsersAndRolesAsync(app).Wait();
+            if (!app.Environment.IsEnvironment("Testing"))
+            {
+                AppDbInitializer.Seed(app);
+                AppDbInitializer.SeedUsersAndRolesAsync(app).Wait();
+            }
             app.Run();
         }
     }

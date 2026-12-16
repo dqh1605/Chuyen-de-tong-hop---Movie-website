@@ -24,6 +24,8 @@ public sealed class TestDb : IDisposable
         db.SaveChanges();
     }
 
+    public SqliteConnection Connection => _connection;
+
     // Context mới để kiểm tra dữ liệu thật trong database, không lấy từ bộ nhớ đệm của EF
     public AppDBContext NewContext() =>
         new(new DbContextOptionsBuilder<AppDBContext>().UseSqlite(_connection).Options);
