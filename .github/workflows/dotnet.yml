@@ -1,0 +1,33 @@
+name: Build va Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v7
+
+      - name: Cai .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore MovieTicket.Tests/MovieTicket.Tests.csproj
+
+      - name: Build
+        run: dotnet build MovieTicket.Tests/MovieTicket.Tests.csproj --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test MovieTicket.Tests/MovieTicket.Tests.csproj --configuration Release --no-build
