@@ -25,11 +25,16 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="PagedList.Net" Version="1.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="VideosStorage\" />
   </ItemGroup>
+
+	<ItemGroup>
+		<Compile Remove="MovieTicket.Tests/**" />
+		<Content Remove="MovieTicket.Tests/**" />
+		<None Remove="MovieTicket.Tests/**" />
+	</ItemGroup>
 
 </Project>

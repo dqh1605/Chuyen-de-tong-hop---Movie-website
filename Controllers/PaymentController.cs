@@ -110,7 +110,16 @@ namespace MovieTicket.Controllers
             }
 
             bool paid = response.VnPayResponseCode == "00";
-            var result = await _paymentService.ProcessResultAsync(response.OrderId, paid, paidAmountX100, response.TransactionId, null);
+            PaymentProcessResult result;
+            try
+            {
+                result = await _paymentService.ProcessResultAsync(response.OrderId, paid, paidAmountX100, response.TransactionId, null);
+            }
+            catch (Exception)
+            {
+                // Giao dịch đã được rollback; mã 99 để VNPAY gửi lại IPN
+                return IpnReply("99", "Unknown error");
+            }
 
             return result.Outcome switch
             {

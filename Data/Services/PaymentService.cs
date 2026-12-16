@@ -89,6 +89,10 @@ namespace MovieTicket.Data.Services
             var now = DateTime.Now;
             DateTime? paidAt = paymentSucceeded ? now : null;
 
+            // Cập nhật trạng thái và giao gói/đơn hàng phải cùng thành công hoặc cùng bị hủy.
+            // Nếu có lỗi trước CommitAsync, mọi thay đổi được rollback và giao dịch vẫn là Pending
+            await using var dbTransaction = await _context.Database.BeginTransactionAsync();
+
             // Giành quyền xử lý bằng một câu lệnh cập nhật có điều kiện: nếu trang quay về và IPN
             // cùng đến một lúc thì chỉ một bên được xử lý
             int claimed = await _context.PaymentTransactions
@@ -114,6 +118,7 @@ namespace MovieTicket.Data.Services
                     await _subscriptionService.MarkFailedAsync(transaction.SubscriptionId.Value);
                 }
 
+                await dbTransaction.CommitAsync();
                 return new PaymentProcessResult { Outcome = PaymentOutcome.Failed, Transaction = transaction };
             }
 
@@ -129,6 +134,7 @@ namespace MovieTicket.Data.Services
                 await CreateOrderFromTransactionAsync(transaction);
             }
 
+            await dbTransaction.CommitAsync();
             return new PaymentProcessResult { Outcome = PaymentOutcome.Success, Transaction = transaction };
         }
 
