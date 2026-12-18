@@ -1,4 +1,5 @@
-﻿using MovieTicket.Models;
+﻿using MovieTicket.Data.Enums;
+using MovieTicket.Models;
 
 namespace MovieTicket.Data.Services
 {
@@ -22,6 +23,9 @@ namespace MovieTicket.Data.Services
     {
         Task<PaymentTransaction> CreateOrderTransactionAsync(string userId, int amount, IEnumerable<int> movieIds);
         Task<PaymentTransaction> CreateSubscriptionTransactionAsync(string userId, int amount, int subscriptionId);
+
+        // Loại giao dịch của chính người dùng này, hoặc null nếu không có
+        Task<PaymentType?> GetPaymentTypeAsync(string txnRef, string userId);
 
         // Xử lý kết quả VNPAY (dùng cho cả trang quay về và IPN). Gọi nhiều lần vẫn chỉ xử lý một lần
         Task<PaymentProcessResult> ProcessResultAsync(string txnRef, bool paymentSucceeded, long paidAmountX100,

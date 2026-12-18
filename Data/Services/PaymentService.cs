@@ -57,6 +57,14 @@ namespace MovieTicket.Data.Services
             return transaction;
         }
 
+        public async Task<PaymentType?> GetPaymentTypeAsync(string txnRef, string userId)
+        {
+            return await _context.PaymentTransactions.AsNoTracking()
+                .Where(t => t.TxnRef == txnRef && t.UserId == userId)
+                .Select(t => (PaymentType?)t.PaymentType)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<PaymentProcessResult> ProcessResultAsync(string txnRef, bool paymentSucceeded,
             long paidAmountX100, string? vnPayTransactionNo, string? currentUserId)
         {

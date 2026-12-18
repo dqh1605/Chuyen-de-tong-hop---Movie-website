@@ -42,10 +42,16 @@ namespace MovieTicket.Controllers
 
             // Kiểm tra lại ở server: phim còn bán, không phải phim chỉ thuê bao, chưa mua
             var purchasedMovieIds = await _ordersService.GetPurchasedMovieIdsByUserIdAsync(userId);
-            var problem = items.FirstOrDefault(i => !MovieAccess.CanBuy(i.Movie, now) || purchasedMovieIds.Contains(i.Movie.Id));
-            if (problem != null)
+            var problems = items.Where(i => !MovieAccess.CanBuy(i.Movie, now) || purchasedMovieIds.Contains(i.Movie.Id)).ToList();
+            if (problems.Count > 0)
             {
-                TempData["FlashError"] = "\"" + problem.Movie.Name + "\" can no longer be purchased. Remove it from your cart and try again.";
+                // Tự bỏ các phim không còn mua được khỏi giỏ để khách thanh toán lại phần còn lại
+                foreach (var problem in problems)
+                {
+                    _shoppingCart.RemoveItemFromCart(problem.Movie);
+                }
+                TempData["FlashError"] = "These movies can no longer be purchased and were removed from your cart: "
+                    + string.Join(", ", problems.Select(p => "\"" + p.Movie.Name + "\"")) + ".";
                 return RedirectToAction("ShoppingCart", "Orders");
             }
 
@@ -71,14 +77,16 @@ namespace MovieTicket.Controllers
         [HttpGet]
         public async Task<IActionResult> PaymentCallbackVnpay()
         {
+            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
             if (!TryReadVnPayResult(out var response, out long paidAmountX100))
             {
-                ViewBag.Message = "The payment response could not be verified.";
-                return View("PaymentFailed");
+                // Không tin dữ liệu trả về, chỉ dùng mã giao dịch để biết đưa khách về đâu (và chỉ với giao dịch của chính khách)
+                var type = await _paymentService.GetPaymentTypeAsync(Request.Query["vnp_TxnRef"].ToString(), userId);
+                return BackAfterFailure(type, "The payment response could not be verified.");
             }
 
             bool paid = response.VnPayResponseCode == "00";
-            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             var result = await _paymentService.ProcessResultAsync(response.OrderId, paid, paidAmountX100, response.TransactionId, userId);
 
@@ -88,7 +96,7 @@ namespace MovieTicket.Controllers
                 return RedirectAfterSuccess(result.Transaction.PaymentType);
             }
 
-            ViewBag.Message = result.Outcome switch
+            var message = result.Outcome switch
             {
                 PaymentOutcome.Failed => "Payment was not completed. VNPAY code: " + response.VnPayResponseCode,
                 PaymentOutcome.AlreadyProcessed => "This payment was already processed and was not successful.",
@@ -96,7 +104,27 @@ namespace MovieTicket.Controllers
                 PaymentOutcome.WrongUser => "This payment belongs to another account.",
                 _ => "The payment could not be verified."
             };
-            return View("PaymentFailed");
+
+            // Giao dịch của người khác hoặc không tồn tại: không tiết lộ, chỉ báo lỗi
+            PaymentType? failedType = result.Outcome is PaymentOutcome.WrongUser or PaymentOutcome.NotFound
+                ? null
+                : result.Transaction?.PaymentType;
+            return BackAfterFailure(failedType, message);
+        }
+
+        // Đưa khách về giỏ hàng (mua phim) hoặc trang các gói (thuê bao) kèm thông báo lỗi
+        private IActionResult BackAfterFailure(PaymentType? type, string message)
+        {
+            if (type == null)
+            {
+                ViewBag.Message = message;
+                return View("PaymentFailed");
+            }
+
+            TempData["FlashError"] = message;
+            return type == PaymentType.Subscription
+                ? RedirectToAction("Plans", "Subscription")
+                : RedirectToAction("ShoppingCart", "Orders");
         }
 
         // Địa chỉ IPN: VNPAY gọi thẳng vào máy chủ để báo kết quả. Cấu hình địa chỉ này trên trang quản lý của VNPAY
