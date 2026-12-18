@@ -23,6 +23,9 @@ public sealed class TestWebApp : WebApplicationFactory<Program>
     {
         // Program.cs bỏ qua migrate và seed ở môi trường này
         builder.UseEnvironment("Testing");
+        // Khóa giả để test tự ký được kết quả VnPay
+        builder.UseSetting("Vnpay:TmnCode", "TESTCODE");
+        builder.UseSetting("Vnpay:HashSecret", TestVnPay.Secret);
 
         builder.ConfigureTestServices(services =>
         {
