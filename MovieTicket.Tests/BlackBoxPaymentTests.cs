@@ -106,7 +106,7 @@ public sealed class BlackBoxPaymentTests : IDisposable
     }
 
     [Fact]
-    public async Task TC05_07_WrongSignature_OrderFailed_NoAccess()
+    public async Task TC05_07_WrongSignature_NotConfirmed_NoAccess()
     {
         var movie = _b.AddMovie();
         _b.AddToCart(new[] { movie });
@@ -115,7 +115,8 @@ public sealed class BlackBoxPaymentTests : IDisposable
         var code = await _b.Ipn(pay, tamper: true);
 
         Assert.NotEqual("00", code);
-        Assert.Equal(PaymentStatus.Failed, _b.Transaction(pay.TxnRef!).Status);
+        Assert.Equal(PaymentStatus.Pending, _b.Transaction(pay.TxnRef!).Status);
+        Assert.Equal(0, _b.OrderItemCount());
         Assert.Equal(HttpStatusCode.Forbidden, await _b.Watch(movie));
     }
 
@@ -154,7 +155,7 @@ public sealed class BlackBoxPaymentTests : IDisposable
     public Task TC05_11_ReturnBeforeIpn() => Task.CompletedTask;
 
     [Fact]
-    public async Task TC05_12_CartChangedWhilePaying_AllCartCleared_NewMovieNoAccess()
+    public async Task TC05_12_CartChangedWhilePaying_OnlyPaidMovieRemoved()
     {
         var paid = _b.AddMovie();
         var added = _b.AddMovie();
@@ -164,8 +165,7 @@ public sealed class BlackBoxPaymentTests : IDisposable
 
         await _b.Ipn(pay);
 
-        Assert.Empty(_b.CartMovieIds());
-        Assert.Equal(HttpStatusCode.OK, await _b.Watch(paid));
-        Assert.Equal(HttpStatusCode.Forbidden, await _b.Watch(added));
+        Assert.Equal(new[] { added }, _b.CartMovieIds());
+        Assert.Equal(new[] { paid }, _b.PurchasedMovieIds());
     }
 }

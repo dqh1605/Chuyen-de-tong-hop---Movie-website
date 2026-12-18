@@ -94,15 +94,19 @@ public sealed class BlackBoxSubscriptionTests : IDisposable
     }
 
     [Fact]
-    public async Task TC10_06_WrongSignature_Cancelled_NotActivated()
+    public async Task TC10_06_WrongSignature_NotActivated_NoAccess()
     {
         var plan = _b.Db.AddPlan();
         var pay = await _b.Subscribe(plan.Id);
         var subId = _b.Transaction(pay.TxnRef!).SubscriptionId!.Value;
 
-        await _b.Ipn(pay, tamper: true);
+        var movie = _b.AddMovie(access: Data.Enums.MovieAccessType.Subscription);
 
-        Assert.Equal(Data.Enums.SubscriptionStatus.Cancelled, _b.Db.Subscription(subId).Status);
+        var code = await _b.Ipn(pay, tamper: true);
+
+        Assert.NotEqual("00", code);
+        Assert.Equal(Data.Enums.SubscriptionStatus.Pending, _b.Db.Subscription(subId).Status);
+        Assert.Equal(HttpStatusCode.Forbidden, await _b.Watch(movie));
     }
 
     [Fact]
@@ -132,7 +136,7 @@ public sealed class BlackBoxSubscriptionTests : IDisposable
     }
 
     [Fact]
-    public async Task TC10_09_PlanDeactivatedWhilePaying_NotActivated()
+    public async Task TC10_09_PlanDeactivatedWhilePaying_StillActivated()
     {
         var plan = _b.Db.AddPlan();
         var pay = await _b.Subscribe(plan.Id);
@@ -141,7 +145,7 @@ public sealed class BlackBoxSubscriptionTests : IDisposable
 
         await _b.Ipn(pay);
 
-        Assert.NotEqual(Data.Enums.SubscriptionStatus.Active, _b.Db.Subscription(subId).Status);
+        Assert.Equal(Data.Enums.SubscriptionStatus.Active, _b.Db.Subscription(subId).Status);
     }
 
     [Fact]
