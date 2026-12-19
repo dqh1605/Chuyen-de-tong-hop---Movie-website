@@ -77,7 +77,7 @@ namespace MovieTicket
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}");
+                pattern: "{controller=Movie}/{action=Index}/{id?}");
 
             if (!app.Environment.IsEnvironment("Testing"))
             {

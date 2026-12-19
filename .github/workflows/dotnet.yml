@@ -1,8 +1,9 @@
-name: Build va Test
+name: CI/CD
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,9 +12,9 @@ permissions:
   contents: read
 
 jobs:
+  # CI: build và chạy toàn bộ test. Là cổng bắt buộc trước mọi bước phát hành
   build-test:
     runs-on: windows-latest
-
     steps:
       - name: Lay ma nguon
         uses: actions/checkout@v7
@@ -31,3 +32,109 @@ jobs:
 
       - name: Test
         run: dotnet test MovieTicket.Tests/MovieTicket.Tests.csproj --configuration Release --no-build
+
+  # Docker: dựng image, chạy cùng SQL Server và kiểm tra ứng dụng thật sự khởi động được; đẩy image lên GitHub khi push
+  docker:
+    needs: build-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v7
+
+      - name: Tao file .env cho moi truong CI
+        run: |
+          cat > .env <<'ENV'
+          SA_PASSWORD=Ci_Str0ng!Passw0rd
+          SEED_ADMIN_PASSWORD=Ci_Admin!12345
+          SEED_USER_PASSWORD=Ci_User!12345
+          ENV
+
+      - name: Dung image va khoi dong cung SQL Server
+        run: docker compose up -d --build
+
+      - name: Kiem tra ung dung phuc vu duoc yeu cau
+        run: |
+          curl -sS --retry 40 --retry-delay 3 --retry-connrefused -f -o /dev/null -w "Login: %{http_code}\n" http://localhost:8080/Account/Login
+          curl -sS -f -o /dev/null -w "Plans: %{http_code}\n" http://localhost:8080/Subscription/Plans
+
+      - name: In log neu that bai
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Dung container
+        if: always()
+        run: docker compose down -v
+
+      - name: Dang nhap GitHub Container Registry va day image
+        if: github.event_name == 'push'
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          if [ "${{ github.ref_type }}" = "tag" ]; then VERSION="${{ github.ref_name }}"; else VERSION="build-${{ github.run_number }}"; fi
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag movieticket:local "ghcr.io/$OWNER/movieticket:$VERSION"
+          docker tag movieticket:local "ghcr.io/$OWNER/movieticket:latest"
+          docker push "ghcr.io/$OWNER/movieticket:$VERSION"
+          docker push "ghcr.io/$OWNER/movieticket:latest"
+
+  # CD (Continuous Delivery): sau khi test đạt trên main hoặc khi gắn tag, đóng gói bản cài đặt sẵn sàng triển khai
+  package:
+    needs: build-test
+    if: github.event_name == 'push'
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v7
+
+      - name: Cai .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Xac dinh phien ban
+        id: ver
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") { $version = "${{ github.ref_name }}" }
+          else { $version = "build-${{ github.run_number }}" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Publish
+        run: dotnet publish MovieTicket.csproj --configuration Release --no-self-contained --output publish
+
+      - name: Loai file cau hinh moi truong phat trien va ghi thong tin ban
+        run: |
+          Remove-Item publish/appsettings.Development.json -ErrorAction SilentlyContinue
+          "Phien ban: ${{ steps.ver.outputs.version }}`nCommit: ${{ github.sha }}`nThoi gian build: $(Get-Date -Format s)" | Out-File publish/VERSION.txt -Encoding utf8
+
+      - name: Nen thanh file zip
+        run: Compress-Archive -Path publish/* -DestinationPath MovieTicket-${{ steps.ver.outputs.version }}.zip
+
+      - name: Luu ban dong goi
+        uses: actions/upload-artifact@v4
+        with:
+          name: MovieTicket-${{ steps.ver.outputs.version }}
+          path: MovieTicket-${{ steps.ver.outputs.version }}.zip
+          retention-days: 30
+
+  # Chỉ chạy khi gắn tag dạng v1.0.0: tạo GitHub Release kèm file zip
+  release:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Tai ban dong goi
+        uses: actions/download-artifact@v4
+        with:
+          name: MovieTicket-${{ needs.package.outputs.version }}
+
+      - name: Tao GitHub Release
+        run: gh release create "${{ github.ref_name }}" MovieTicket-${{ needs.package.outputs.version }}.zip --title "${{ github.ref_name }}" --generate-notes

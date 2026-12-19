@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  web:
+    build: .
+    image: movieticket:local
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__DefaultConnectionStrings: "Server=db;Database=MovieTicketDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      TimeZoneId: "Asia/Ho_Chi_Minh"
+      Vnpay__TmnCode: ${VNPAY_TMN_CODE:-}
+      Vnpay__HashSecret: ${VNPAY_HASH_SECRET:-}
+      Vnpay__PaymentBackReturnUrl: ${VNPAY_RETURN_URL:-http://localhost:8080/Payment/PaymentCallbackVnpay}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+      Seed__UserPassword: ${SEED_USER_PASSWORD:-}
+    volumes:
+      - ./VideosStorage:/app/VideosStorage:ro
+
+volumes:
+  sqldata:
