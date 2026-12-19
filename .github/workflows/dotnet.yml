@@ -57,8 +57,18 @@ jobs:
 
       - name: Kiem tra ung dung phuc vu duoc yeu cau
         run: |
-          curl -sS --retry 40 --retry-delay 3 --retry-connrefused -f -o /dev/null -w "Login: %{http_code}\n" http://localhost:8080/Account/Login
-          curl -sS -f -o /dev/null -w "Plans: %{http_code}\n" http://localhost:8080/Subscription/Plans
+          # Doi ung dung chay xong migration roi moi kiem tra (toi da khoang 3 phut)
+          code=000
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/Account/Login || true)
+            echo "Lan $i: trang dang nhap tra ve $code"
+            if [ "$code" = "200" ]; then break; fi
+            sleep 3
+          done
+          [ "$code" = "200" ] || { echo "Ung dung khong san sang"; exit 1; }
+          plans=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/Subscription/Plans)
+          echo "Trang cac goi thue bao tra ve $plans"
+          [ "$plans" = "200" ] || exit 1
 
       - name: In log neu that bai
         if: failure()
