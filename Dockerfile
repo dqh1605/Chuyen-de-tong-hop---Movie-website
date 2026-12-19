@@ -8,6 +8,9 @@ RUN dotnet publish MovieTicket.csproj -c Release -o /app/publish --no-restore /p
 
 # Giai đoạn 2: chạy ứng dụng (image Linux nhẹ, không chứa SDK)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+# Liên kết package trên GitHub Container Registry với repo, để workflow có quyền ghi
+LABEL org.opencontainers.image.source="https://github.com/dqh1605/Chuyen-de-tong-hop---Movie-website"
+LABEL org.opencontainers.image.description="Website xem phim truc tuyen"
 WORKDIR /app
 COPY --from=build /app/publish .
 # Thư mục video được gắn vào từ bên ngoài, không nằm trong image
