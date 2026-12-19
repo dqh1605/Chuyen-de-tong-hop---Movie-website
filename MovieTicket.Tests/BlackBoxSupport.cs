@@ -7,6 +7,23 @@ using MovieTicket.Models;
 
 namespace MovieTicket.Tests;
 
+// Các lớp test chạy song song nên việc tạo file video giả phải có khóa
+public static class TestFiles
+{
+    private static readonly object Gate = new();
+
+    public static void EnsureVideo()
+    {
+        lock (Gate)
+        {
+            var folder = Path.Combine(Directory.GetCurrentDirectory(), "VideosStorage");
+            Directory.CreateDirectory(folder);
+            var file = Path.Combine(folder, "1.mp4");
+            if (!File.Exists(file)) File.WriteAllBytes(file, new byte[] { 0, 1, 2, 3 });
+        }
+    }
+}
+
 public static class TestVnPay
 {
     public const string Secret = "test-hash-secret";
@@ -48,17 +65,7 @@ public sealed class BlackBox : IDisposable
     private readonly Dictionary<string, HttpClient> _clients = new();
     private Producer? _producer;
 
-    public BlackBox()
-    {
-        try
-        {
-            var folder = Path.Combine(Directory.GetCurrentDirectory(), "VideosStorage");
-            Directory.CreateDirectory(folder);
-            var file = Path.Combine(folder, "1.mp4");
-            if (!File.Exists(file)) File.WriteAllBytes(file, new byte[] { 0, 1, 2, 3 });
-        }
-        catch (IOException) { /* test khác đã tạo */ }
-    }
+    public BlackBox() => TestFiles.EnsureVideo();
 
     public TestDb Db => App.Db;
 

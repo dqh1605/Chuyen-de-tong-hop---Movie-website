@@ -9,14 +9,7 @@ public sealed class AccessControlTests : IDisposable
 {
     private readonly TestWebApp _app = new();
 
-    public AccessControlTests()
-    {
-        // StreamVideo đọc file trong thư mục đang chạy; tạo video giả nếu chưa có
-        var folder = Path.Combine(Directory.GetCurrentDirectory(), "VideosStorage");
-        Directory.CreateDirectory(folder);
-        var file = Path.Combine(folder, "1.mp4");
-        if (!File.Exists(file)) File.WriteAllBytes(file, new byte[] { 0, 1, 2, 3 });
-    }
+    public AccessControlTests() => TestFiles.EnsureVideo();
 
     public void Dispose() => _app.Dispose();
 
